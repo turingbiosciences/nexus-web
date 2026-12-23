@@ -11,9 +11,9 @@ export function UploadStatistics({ totalFiles = 5 }: UploadStatisticsProps) {
         Upload Statistics
       </h3>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="stat-card bg-blue-50">
-          <h4 className="text-sm font-medium text-blue-900">Total Files</h4>
-          <p className="text-2xl font-bold text-blue-600">{totalFiles}</p>
+        <div className="stat-card bg-brand-50">
+          <h4 className="text-sm font-medium text-brand-900">Total Files</h4>
+          <p className="text-2xl font-bold text-brand-600">{totalFiles}</p>
         </div>
         <div className="stat-card bg-green-50">
           <h4 className="text-sm font-medium text-green-900">Total Size</h4>

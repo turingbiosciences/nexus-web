@@ -468,7 +468,7 @@ export function FileUploader({
       case 'error':
         return <AlertCircle className="h-4 w-4 text-red-500" />;
       case 'uploading':
-        return <Upload className="h-4 w-4 text-blue-500 animate-pulse" />;
+        return <Upload className="h-4 w-4 text-brand-500 animate-pulse" />;
       case 'paused':
         return <Pause className="h-4 w-4 text-yellow-500" />;
       default:
@@ -483,7 +483,7 @@ export function FileUploader({
       case 'error':
         return 'border-red-200 bg-red-50';
       case 'uploading':
-        return 'border-blue-200 bg-blue-50';
+        return 'border-brand-200 bg-brand-50';
       case 'paused':
         return 'border-yellow-200 bg-yellow-50';
       default:
@@ -494,11 +494,11 @@ export function FileUploader({
   const UnauthBanner =
     !authLoading && !isAuthenticated ? (
       <div
-        className="rounded-md border border-blue-200 bg-blue-50 p-4 text-center"
+        className="rounded-md border border-brand-200 bg-brand-50 p-4 text-center"
         role="alert"
         aria-live="polite"
       >
-        <p className="text-sm text-blue-700">
+        <p className="text-sm text-brand-700">
           Sign in required to upload files.
         </p>
         <Button asChild className="mt-3">
@@ -555,7 +555,7 @@ export function FileUploader({
               aria-valuenow={item.progress}
             >
               <div
-                className="h-full bg-blue-500 transition-all duration-300"
+                className="h-full bg-brand-500 transition-all duration-300"
                 style={{ width: `${item.progress}%` }}
               />
             </div>
@@ -628,7 +628,7 @@ export function FileUploader({
         {...getRootProps()}
         className={cn(
           'border-2 border-dashed rounded-lg p-8 text-center transition-colors',
-          isDragActive ? 'border-blue-400 bg-blue-50' : 'border-gray-300',
+          isDragActive ? 'border-brand-400 bg-brand-50' : 'border-gray-300',
           !isAuthenticated || authLoading
             ? 'opacity-50 cursor-not-allowed'
             : 'cursor-pointer hover:border-gray-400'

@@ -107,7 +107,7 @@ export function DebugPanel() {
       {/* Resize Handle */}
       {!isMinimized && (
         <div
-          className="h-1 bg-gray-700 hover:bg-blue-500 cursor-ns-resize active:bg-blue-600 transition-colors"
+          className="h-1 bg-gray-700 hover:bg-brand-500 cursor-ns-resize active:bg-brand-600 transition-colors"
           onMouseDown={() => setIsResizing(true)}
         />
       )}
@@ -137,7 +137,7 @@ export function DebugPanel() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Authentication Status */}
               <div className="bg-gray-800 rounded-lg p-3">
-                <h4 className="text-sm font-medium text-blue-400 mb-2">
+                <h4 className="text-sm font-medium text-brand-400 mb-2">
                   Authentication Status
                 </h4>
                 <div className="space-y-1 text-xs">

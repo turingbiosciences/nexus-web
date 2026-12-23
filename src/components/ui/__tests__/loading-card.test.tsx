@@ -41,7 +41,7 @@ describe('LoadingCard', () => {
     const { container } = render(<LoadingCard />);
     const spinner = container.querySelector('.animate-spin');
     expect(spinner).toHaveClass('rounded-full');
-    expect(spinner).toHaveClass('border-blue-600');
+    expect(spinner).toHaveClass('border-brand-600');
     expect(spinner).toHaveClass('mx-auto');
     expect(spinner).toHaveClass('mb-4');
   });

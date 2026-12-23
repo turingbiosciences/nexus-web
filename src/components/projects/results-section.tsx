@@ -292,7 +292,7 @@ export function ResultsSection({ projectId }: ResultsSectionProps) {
                     <div
                       role="button"
                       tabIndex={0}
-                      className="flex items-start justify-between p-4 cursor-pointer hover:bg-gray-50 transition-colors outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500"
+                      className="flex items-start justify-between p-4 cursor-pointer hover:bg-gray-50 transition-colors outline-none focus:ring-2 focus:ring-inset focus:ring-brand-500"
                       onClick={() => toggleExpand(resultKey)}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ' ') {
@@ -307,7 +307,7 @@ export function ResultsSection({ projectId }: ResultsSectionProps) {
                             {datasetFilename}
                           </h4>
                           {index === 0 && (
-                            <span className="text-xs bg-blue-100 text-blue-800 px-2 py-0.5 rounded">
+                            <span className="text-xs bg-brand-100 text-brand-800 px-2 py-0.5 rounded">
                               Latest
                             </span>
                           )}

@@ -18,7 +18,7 @@ export function LoadingCard({
   return (
     <div className="card p-6 text-center">
       <div
-        className={`animate-spin rounded-full ${sizeClasses[size]} border-blue-600 mx-auto mb-4`}
+        className={`animate-spin rounded-full ${sizeClasses[size]} border-brand-600 mx-auto mb-4`}
       ></div>
       <p className="text-gray-600">{message}</p>
     </div>

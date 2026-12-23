@@ -99,7 +99,7 @@ export function RunModelModal({
               id="dataset-select"
               value={selectedDatasetId}
               onChange={(e) => setSelectedDatasetId(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 text-xs"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-brand-500 text-gray-900 text-xs"
             >
               <option value="" className="text-gray-600">
                 Choose a dataset...
@@ -136,7 +136,7 @@ export function RunModelModal({
             value={targetColumn}
             onChange={(e) => setTargetColumn(e.target.value)}
             placeholder="Enter target column name"
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 placeholder:text-gray-600"
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-brand-500 text-gray-900 placeholder:text-gray-600"
             disabled={!selectedDatasetId}
           />
           <p className="mt-1 text-xs text-gray-500">
@@ -158,7 +158,7 @@ export function RunModelModal({
             value={excludeColumns}
             onChange={(e) => setExcludeColumns(e.target.value)}
             placeholder="e.g., ID, timestamp, patient_name"
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 placeholder:text-gray-600"
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-brand-500 text-gray-900 placeholder:text-gray-600"
             disabled={!selectedDatasetId}
           />
           <p className="mt-1 text-xs text-gray-500">
@@ -173,7 +173,7 @@ export function RunModelModal({
             type="checkbox"
             checked={earlyStop}
             onChange={(e) => setEarlyStop(e.target.checked)}
-            className="mt-0.5 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+            className="mt-0.5 h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
           />
           <label htmlFor="early-stop" className="text-sm cursor-pointer">
             <span className="font-medium text-gray-700">Quick Test</span>
@@ -191,7 +191,7 @@ export function RunModelModal({
             type="checkbox"
             checked={enableParsimonious}
             onChange={(e) => setEnableParsimonious(e.target.checked)}
-            className="mt-0.5 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+            className="mt-0.5 h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
           />
           <label
             htmlFor="enable-parsimonious"

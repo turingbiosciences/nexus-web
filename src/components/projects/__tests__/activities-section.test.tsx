@@ -200,7 +200,7 @@ describe('ActivitiesSection', () => {
       <ActivitiesSection projectId="test-project-id" />
     );
 
-    const indicator = container.querySelector('.bg-blue-500');
+    const indicator = container.querySelector('.bg-brand-500');
     expect(indicator).toBeInTheDocument();
   });
 

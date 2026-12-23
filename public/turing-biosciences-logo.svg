@@ -1,19 +1,14 @@
-<svg width="320" height="70" viewBox="0 0 320 70" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <!-- Network nodes -->
-  <circle cx="15" cy="20" r="4" fill="#6794EF"></circle>
-  <circle cx="30" cy="14" r="4" fill="#6794EF"></circle>
-  <circle cx="25" cy="35" r="4" fill="#6794EF"></circle>
-  <circle cx="10" cy="42" r="4" fill="#6794EF"></circle>
-  
-  <!-- Connecting lines -->
-  <line x1="15" y1="20" x2="30" y2="14" stroke="#6794EF" stroke-width="2.5"></line>
-  <line x1="15" y1="20" x2="25" y2="35" stroke="#6794EF" stroke-width="2.5"></line>
-  <line x1="15" y1="20" x2="10" y2="42" stroke="#6794EF" stroke-width="2.5"></line>
-  <line x1="30" y1="14" x2="25" y2="35" stroke="#6794EF" stroke-width="2.5"></line>
-  
-  <!-- TURING text -->
-  <text x="55" y="32" font-family="Inter,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="28" font-weight="600" fill="#6794EF">TURING</text>
-  
-  <!-- BIOSCIENCES text -->
-  <text x="55" y="50" font-family="Inter,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="18" font-weight="400" fill="#9CA3AF" letter-spacing="1px">BIOSCIENCES</text>
+<svg width="320" height="70" viewBox="0 0 320 70" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Turing Biosciences">
+  <!-- Mark and wordmark from the marketing site. The serif stack matches the
+       site's own: Source Serif 4, falling back to Cambria and Georgia, which
+       are present on most machines. -->
+  <g transform="translate(4 9) scale(1.86)">
+    <path d="M4 13h18M13 4v18" stroke="#B9CBD2" stroke-width="2"/>
+    <circle cx="4" cy="13" r="3" fill="#1C7C8A"/>
+    <circle cx="22" cy="13" r="3" fill="#1C7C8A"/>
+    <circle cx="13" cy="4" r="3" fill="#1C7C8A"/>
+    <circle cx="13" cy="22" r="3" fill="#1C7C8A"/>
+    <circle cx="13" cy="13" r="4.5" fill="#E0A458"/>
+  </g>
+  <text x="62" y="45" font-family="Source Serif 4,Cambria,Georgia,serif" font-size="29" font-weight="700" letter-spacing="-0.3" fill="#13303D">Turing Biosciences</text>
 </svg>

@@ -47,14 +47,14 @@ export function ProjectHeaderCard({
                 type="button"
                 aria-describedby={tooltipId}
                 aria-label="Project description"
-                className="cursor-help focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 rounded"
+                className="cursor-help focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 rounded"
                 onKeyDown={handleKeyDown}
                 onBlur={handleBlur}
                 onFocus={() => setIsTooltipVisible(true)}
                 onMouseEnter={() => setIsTooltipVisible(true)}
                 onMouseLeave={() => setIsTooltipVisible(false)}
               >
-                <Info className="h-4 w-4 text-gray-400 group-hover:text-blue-500 transition-colors" />
+                <Info className="h-4 w-4 text-gray-400 group-hover:text-brand-500 transition-colors" />
               </button>
             </h1>
             {/* Tooltip popup */}
@@ -113,7 +113,7 @@ export function ProjectHeaderCard({
         <Button
           onClick={onRun}
           disabled={isRunning || !project.datasetCount}
-          className="bg-blue-600 hover:bg-blue-700 text-white"
+          className="bg-brand-600 hover:bg-brand-700 text-white"
         >
           <Play className="h-4 w-4 mr-2" />
           {isRunning ? 'Running...' : 'Run'}

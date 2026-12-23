@@ -93,7 +93,7 @@ export function NormalizedFeatureImportanceChart({
                   dataKey="normalized_importance"
                   name="Importance"
                   fill={getChartColor(
-                    CHART_COLORS.blueGradientReverse,
+                    CHART_COLORS.brandGradientReverse,
                     modelIndex
                   )}
                 />

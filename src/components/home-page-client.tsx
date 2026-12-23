@@ -58,8 +58,8 @@ function StatBlock({
   return (
     <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
       <div className="flex items-center gap-3 mb-2">
-        <div className="p-2 bg-blue-50 rounded-lg">
-          <Icon className="h-5 w-5 text-blue-600" />
+        <div className="p-2 bg-brand-50 rounded-lg">
+          <Icon className="h-5 w-5 text-brand-600" />
         </div>
         <h3 className="text-sm font-medium text-gray-600">{title}</h3>
       </div>
@@ -350,7 +350,7 @@ export function HomePageClient() {
                                 }
                               >
                                 <td className="px-4 py-3">
-                                  <span className="text-sm font-medium text-blue-600">
+                                  <span className="text-sm font-medium text-brand-600">
                                     {run.project_name}
                                   </span>
                                 </td>
@@ -360,14 +360,14 @@ export function HomePageClient() {
                                       run.status === 'completed'
                                         ? 'bg-green-100 text-green-800'
                                         : run.status === 'running'
-                                          ? 'bg-blue-100 text-blue-800'
+                                          ? 'bg-brand-100 text-brand-800'
                                           : run.status === 'failed'
                                             ? 'bg-red-100 text-red-800'
                                             : 'bg-gray-100 text-gray-800'
                                     }`}
                                   >
                                     {run.status === 'running' && (
-                                      <span className="w-2 h-2 mr-1.5 bg-blue-500 rounded-full animate-pulse" />
+                                      <span className="w-2 h-2 mr-1.5 bg-brand-500 rounded-full animate-pulse" />
                                     )}
                                     {run.status.charAt(0).toUpperCase() +
                                       run.status.slice(1)}

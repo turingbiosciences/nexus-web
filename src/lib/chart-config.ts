@@ -1,56 +1,61 @@
 /**
  * Centralized chart configuration for consistent styling across all chart components.
  * This eliminates repeated color palette and style definitions.
+ *
+ * Colours come from the brand scale in brand.ts rather than Tailwind's blue, so
+ * charts match the rest of the app and the marketing site.
  */
+
+import { BRAND, BRAND_SCALE } from '@/lib/brand';
 
 /**
  * Color palettes for various chart types
  */
 export const CHART_COLORS = {
   /**
-   * Blue gradient for single-model feature importance (light to dark)
+   * Brand gradient for single-model feature importance (dark to light)
    */
-  blueGradient: [
-    '#1e3a8a', // blue-900
-    '#1e40af', // blue-800
-    '#1d4ed8', // blue-700
-    '#2563eb', // blue-600
-    '#3b82f6', // blue-500
-    '#60a5fa', // blue-400
-    '#93c5fd', // blue-300
-    '#bfdbfe', // blue-200
-    '#dbeafe', // blue-100
-    '#eff6ff', // blue-50
+  brandGradient: [
+    BRAND_SCALE[900],
+    BRAND_SCALE[800],
+    BRAND_SCALE[700],
+    BRAND_SCALE[600],
+    BRAND_SCALE[500],
+    BRAND_SCALE[400],
+    BRAND_SCALE[300],
+    BRAND_SCALE[200],
+    BRAND_SCALE[100],
+    BRAND_SCALE[50],
   ],
 
   /**
-   * Reverse blue gradient (light to dark for normalized charts)
+   * Reverse brand gradient (light to dark for normalized charts)
    */
-  blueGradientReverse: [
-    '#eff6ff', // blue-50
-    '#dbeafe', // blue-100
-    '#bfdbfe', // blue-200
-    '#93c5fd', // blue-300
-    '#60a5fa', // blue-400
-    '#3b82f6', // blue-500
-    '#2563eb', // blue-600
-    '#1d4ed8', // blue-700
-    '#1e40af', // blue-800
-    '#1e3a8a', // blue-900
+  brandGradientReverse: [
+    BRAND_SCALE[50],
+    BRAND_SCALE[100],
+    BRAND_SCALE[200],
+    BRAND_SCALE[300],
+    BRAND_SCALE[400],
+    BRAND_SCALE[500],
+    BRAND_SCALE[600],
+    BRAND_SCALE[700],
+    BRAND_SCALE[800],
+    BRAND_SCALE[900],
   ],
 
   /**
    * Multi-color palette for comparing multiple models
    */
   multiModel: [
-    '#1e3a8a', // blue-900
-    '#3b82f6', // blue-500
-    '#06b6d4', // cyan-500
-    '#6366f1', // indigo-500
-    '#8b5cf6', // purple-500
-    '#0ea5e9', // sky-500
-    '#4f46e5', // indigo-600
-    '#2dd4bf', // teal-400
+    BRAND.ink,
+    BRAND.teal,
+    BRAND.amber,
+    BRAND_SCALE[400],
+    BRAND.umber,
+    BRAND.slate,
+    BRAND_SCALE[700],
+    BRAND.mist,
   ],
 } as const;
 
