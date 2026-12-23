@@ -12,7 +12,9 @@ exports[`Footer matches snapshot 1`] = `
     >
       © 
       2026
-       Turing Biosciences. All rights reserved.
+       
+      Turing Biosciences
+      . All rights reserved.
     </p>
   </div>
 </footer>

@@ -79,7 +79,7 @@ export function ActivitiesSection({
                 <div
                   className={`w-2 h-2 rounded-full mt-1.5 ${
                     act.type === 'upload'
-                      ? 'bg-blue-500'
+                      ? 'bg-brand-500'
                       : act.type === 'status_change'
                         ? 'bg-yellow-500'
                         : act.type === 'delete'

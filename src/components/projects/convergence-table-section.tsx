@@ -38,7 +38,7 @@ function fmtAlgo(algo: string): string {
 
 function agreementBadgeClass(count: number, total: number): string {
   if (count === total) return 'bg-purple-100 text-purple-800';
-  if (count >= 3) return 'bg-blue-100 text-blue-800';
+  if (count >= 3) return 'bg-brand-100 text-brand-800';
   return 'bg-gray-100 text-gray-600';
 }
 

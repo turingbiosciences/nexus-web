@@ -9,29 +9,46 @@ import {
   getChartColor,
   formatTooltipValue,
 } from '../chart-config';
+import { BRAND, BRAND_SCALE } from '@/lib/brand';
 
 describe('chart-config', () => {
-  describe('CHART_COLORS', () => {
-    it('exports blueGradient color array with 10 colors', () => {
-      expect(CHART_COLORS.blueGradient).toHaveLength(10);
-      expect(CHART_COLORS.blueGradient[0]).toBe('#1e3a8a');
+  describe('brand palette', () => {
+    // The scale is the app's only link to the marketing site's palette, so pin
+    // the two anchors rather than the whole ramp: 600 is the brand teal and 900
+    // the brand ink. A change to either should be deliberate.
+    it('anchors the scale on the marketing site colours', () => {
+      expect(BRAND_SCALE[600]).toBe(BRAND.teal);
+      expect(BRAND_SCALE[900]).toBe(BRAND.ink);
     });
 
-    it('exports blueGradientReverse color array with 10 colors', () => {
-      expect(CHART_COLORS.blueGradientReverse).toHaveLength(10);
-      expect(CHART_COLORS.blueGradientReverse[0]).toBe('#eff6ff');
+    it('every brand colour is a valid hex code', () => {
+      const hexRegex = /^#[0-9a-f]{6}$/i;
+      Object.values(BRAND).forEach((c) => expect(c).toMatch(hexRegex));
+      Object.values(BRAND_SCALE).forEach((c) => expect(c).toMatch(hexRegex));
+    });
+  });
+
+  describe('CHART_COLORS', () => {
+    it('exports brandGradient color array with 10 colors', () => {
+      expect(CHART_COLORS.brandGradient).toHaveLength(10);
+      expect(CHART_COLORS.brandGradient[0]).toBe(BRAND_SCALE[900]);
+    });
+
+    it('exports brandGradientReverse color array with 10 colors', () => {
+      expect(CHART_COLORS.brandGradientReverse).toHaveLength(10);
+      expect(CHART_COLORS.brandGradientReverse[0]).toBe(BRAND_SCALE[50]);
     });
 
     it('exports multiModel color array with 8 colors', () => {
       expect(CHART_COLORS.multiModel).toHaveLength(8);
-      expect(CHART_COLORS.multiModel[0]).toBe('#1e3a8a');
-      expect(CHART_COLORS.multiModel[2]).toBe('#06b6d4');
+      expect(CHART_COLORS.multiModel[0]).toBe(BRAND.ink);
+      expect(CHART_COLORS.multiModel[2]).toBe(BRAND.amber);
     });
 
     it('all colors are valid hex codes', () => {
       const hexRegex = /^#[0-9a-f]{6}$/i;
 
-      CHART_COLORS.blueGradient.forEach((color) => {
+      CHART_COLORS.brandGradient.forEach((color) => {
         expect(color).toMatch(hexRegex);
       });
 
@@ -43,30 +60,30 @@ describe('chart-config', () => {
 
   describe('getChartColor', () => {
     it('returns correct color for valid index', () => {
-      const result = getChartColor(CHART_COLORS.blueGradient, 0);
-      expect(result).toBe('#1e3a8a');
+      const result = getChartColor(CHART_COLORS.brandGradient, 0);
+      expect(result).toBe(BRAND_SCALE[900]);
     });
 
     it('returns correct color for middle index', () => {
-      const result = getChartColor(CHART_COLORS.blueGradient, 4);
-      expect(result).toBe('#3b82f6');
+      const result = getChartColor(CHART_COLORS.brandGradient, 4);
+      expect(result).toBe(BRAND_SCALE[500]);
     });
 
     it('cycles through colors when index exceeds array length', () => {
-      // blueGradient has 10 colors, index 10 should wrap to index 0
-      const result = getChartColor(CHART_COLORS.blueGradient, 10);
-      expect(result).toBe(CHART_COLORS.blueGradient[0]);
+      // brandGradient has 10 colors, index 10 should wrap to index 0
+      const result = getChartColor(CHART_COLORS.brandGradient, 10);
+      expect(result).toBe(CHART_COLORS.brandGradient[0]);
     });
 
     it('cycles correctly for large index', () => {
       // Index 24 with 10 colors = index 4
-      const result = getChartColor(CHART_COLORS.blueGradient, 24);
-      expect(result).toBe(CHART_COLORS.blueGradient[4]);
+      const result = getChartColor(CHART_COLORS.brandGradient, 24);
+      expect(result).toBe(CHART_COLORS.brandGradient[4]);
     });
 
     it('works with multiModel palette', () => {
       const result = getChartColor(CHART_COLORS.multiModel, 2);
-      expect(result).toBe('#06b6d4'); // cyan
+      expect(result).toBe(BRAND.amber);
     });
   });
 

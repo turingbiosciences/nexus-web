@@ -108,7 +108,7 @@ export function ModelPerformanceTable({
                       row.rocAuc >= 0.9
                         ? 'text-green-700 font-semibold'
                         : row.rocAuc >= 0.8
-                          ? 'text-blue-700 font-medium'
+                          ? 'text-brand-700 font-medium'
                           : 'text-gray-700'
                     }
                   >
@@ -126,7 +126,7 @@ export function ModelPerformanceTable({
                           parameters: row.modelParameters!,
                         })
                       }
-                      className="font-mono text-blue-600 hover:text-blue-800 hover:underline cursor-pointer"
+                      className="font-mono text-brand-600 hover:text-brand-800 hover:underline cursor-pointer"
                       title="Click to view hyperparameters"
                     >
                       {row.bestConfig}

@@ -1,13 +1,10 @@
-<svg width="50" height="50" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <!-- Network nodes -->
-  <circle cx="15" cy="15" r="4" fill="#6794EF"/>
-  <circle cx="35" cy="10" r="4" fill="#6794EF"/>
-  <circle cx="30" cy="35" r="4" fill="#6794EF"/>
-  <circle cx="10" cy="40" r="4" fill="#6794EF"/>
-  
-  <!-- Connecting lines -->
-  <line x1="15" y1="15" x2="35" y2="10" stroke="#6794EF" stroke-width="2.5"/>
-  <line x1="15" y1="15" x2="30" y2="35" stroke="#6794EF" stroke-width="2.5"/>
-  <line x1="15" y1="15" x2="10" y2="40" stroke="#6794EF" stroke-width="2.5"/>
-  <line x1="35" y1="10" x2="30" y2="35" stroke="#6794EF" stroke-width="2.5"/>
+<svg width="50" height="50" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Turing Biosciences">
+  <!-- Mark from the marketing site: four nodes on a cross, with the amber
+       intervention point at the centre. Keep in step with turingbio-astro. -->
+  <path d="M4 13h18M13 4v18" stroke="#B9CBD2" stroke-width="2"/>
+  <circle cx="4" cy="13" r="3" fill="#1C7C8A"/>
+  <circle cx="22" cy="13" r="3" fill="#1C7C8A"/>
+  <circle cx="13" cy="4" r="3" fill="#1C7C8A"/>
+  <circle cx="13" cy="22" r="3" fill="#1C7C8A"/>
+  <circle cx="13" cy="13" r="4.5" fill="#E0A458"/>
 </svg>

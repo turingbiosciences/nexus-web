@@ -45,7 +45,7 @@ function AlgorithmChips({ algorithms }: { algorithms: AlgorithmProgress[] }) {
             ? 'bg-green-100 text-green-800 border-green-200'
             : algo.state === 'failed'
               ? 'bg-red-100 text-red-800 border-red-200'
-              : 'bg-blue-100 text-blue-800 border-blue-200';
+              : 'bg-brand-100 text-brand-800 border-brand-200';
 
         return (
           <span
@@ -255,10 +255,10 @@ export function JobProgressCard({
       default:
         return {
           icon: Activity,
-          color: 'text-blue-600',
-          bgColor: 'bg-blue-50',
-          borderColor: 'border-blue-200',
-          progressColor: 'bg-blue-500',
+          color: 'text-brand-600',
+          bgColor: 'bg-brand-50',
+          borderColor: 'border-brand-200',
+          progressColor: 'bg-brand-500',
         };
     }
   };
@@ -274,7 +274,7 @@ export function JobProgressCard({
     return (
       <div className="card border border-gray-200">
         <div className="flex items-center gap-3">
-          <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
+          <Loader2 className="h-5 w-5 animate-spin text-brand-600" />
           <span className="text-gray-600">Connecting to job stream...</span>
         </div>
       </div>

@@ -16,7 +16,7 @@ export function SignInPrompt({
   return (
     <div className="alert-info p-8 text-center">
       <svg
-        className="h-16 w-16 text-blue-400 mx-auto mb-4"
+        className="h-16 w-16 text-brand-400 mx-auto mb-4"
         fill="none"
         viewBox="0 0 24 24"
         stroke="currentColor"

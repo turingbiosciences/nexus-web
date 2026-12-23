@@ -305,7 +305,7 @@ describe('ProjectHeaderCard', () => {
       });
 
       expect(tooltipButton).toHaveClass('focus:ring-2');
-      expect(tooltipButton).toHaveClass('focus:ring-blue-500');
+      expect(tooltipButton).toHaveClass('focus:ring-brand-500');
     });
 
     it('shows tooltip on mouse enter', () => {

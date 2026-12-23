@@ -144,7 +144,7 @@ export function FeatureImportanceChart({
             {topFeatures.map((_, index) => (
               <Cell
                 key={`cell-${index}`}
-                fill={getChartColor(CHART_COLORS.blueGradient, index)}
+                fill={getChartColor(CHART_COLORS.brandGradient, index)}
               />
             ))}
           </Bar>

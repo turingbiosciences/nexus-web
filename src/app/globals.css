@@ -3,16 +3,26 @@
 
 /**
  * Design Tokens
- * Centralized color and spacing values for easier maintenance
+ * Centralized color and spacing values for easier maintenance.
+ *
+ * The brand palette comes from the marketing site. src/lib/brand.ts is the
+ * source of truth and documents each value; keep the two in step.
  */
 :root {
   /* Base colors */
   --background: #ffffff;
   --foreground: #171717;
 
+  /* Named brand colours, from the marketing site */
+  --color-brand-ink: #13303d;
+  --color-brand-teal: #1c7c8a;
+  --color-brand-amber: #e0a458;
+  --color-brand-paper: #fdfbf6;
+  --color-brand-panel: #f6f3ec;
+
   /* Brand colors */
-  --color-primary: #2563eb;
-  --color-primary-hover: #1d4ed8;
+  --color-primary: #1c7c8a;
+  --color-primary-hover: #176571;
 
   /* Semantic colors */
   --color-success: #10b981;
@@ -35,8 +45,22 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 
+  /* Brand scale, driving the `brand-*` utilities (bg-brand-600, text-brand-700
+     and so on). 600 is the brand teal; 900 is the brand ink. */
+  --color-brand-50: #eff8fa;
+  --color-brand-100: #daf0f3;
+  --color-brand-200: #b6e1e8;
+  --color-brand-300: #86cbd6;
+  --color-brand-400: #4faebe;
+  --color-brand-500: #2a91a2;
+  --color-brand-600: #1c7c8a;
+  --color-brand-700: #176571;
+  --color-brand-800: #174e58;
+  --color-brand-900: #13303d;
+  --color-brand-950: #0c2029;
+
   /* Primary color for buttons and interactive elements */
-  --color-primary: #2563eb; /* blue-600 */
+  --color-primary: #1c7c8a; /* brand-600 */
   --color-primary-foreground: #ffffff;
 
   /* Secondary color */
@@ -108,7 +132,7 @@ body {
   }
 
   .alert-info {
-    @apply rounded-lg p-4 border bg-blue-50 border-blue-200;
+    @apply rounded-lg p-4 border bg-brand-50 border-brand-200;
   }
 
   .alert-warning {
@@ -117,7 +141,7 @@ body {
 
   /* Button base */
   .btn-primary {
-    @apply inline-flex items-center justify-center rounded-lg font-medium transition-colors bg-blue-600 hover:bg-blue-700 text-white;
+    @apply inline-flex items-center justify-center rounded-lg font-medium transition-colors bg-brand-600 hover:bg-brand-700 text-white;
   }
 
   .btn-secondary {

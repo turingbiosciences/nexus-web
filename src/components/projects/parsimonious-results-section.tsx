@@ -67,7 +67,7 @@ export function ParsimoniousResultsSection({
             {convergingFeatures.map((f) => (
               <span
                 key={f}
-                className="inline-block bg-blue-50 text-blue-800 font-mono text-xs px-2 py-0.5 rounded border border-blue-200"
+                className="inline-block bg-brand-50 text-brand-800 font-mono text-xs px-2 py-0.5 rounded border border-brand-200"
               >
                 {f}
               </span>

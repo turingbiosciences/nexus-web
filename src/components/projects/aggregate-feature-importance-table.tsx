@@ -113,7 +113,7 @@ export function AggregateFeatureImportanceTable({
                     {feature.models.map((model) => (
                       <span
                         key={model}
-                        className="inline-block px-2 py-0.5 text-xs bg-blue-100 text-blue-700 rounded"
+                        className="inline-block px-2 py-0.5 text-xs bg-brand-100 text-brand-700 rounded"
                       >
                         {model}
                       </span>

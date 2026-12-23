@@ -113,7 +113,7 @@ export function DatasetsSection({
                   <Button
                     size="sm"
                     variant="ghost"
-                    className="hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                    className="hover:bg-brand-50 hover:text-brand-600 transition-colors"
                     disabled={
                       downloadMutation.isPending &&
                       downloadMutation.variables === d.id
