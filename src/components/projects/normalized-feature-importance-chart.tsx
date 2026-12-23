@@ -86,7 +86,7 @@ export function NormalizedFeatureImportanceChart({
                   width={110}
                 />
                 <Tooltip
-                  formatter={(value: number) => formatTooltipValue(value, 2)}
+                  formatter={(value) => formatTooltipValue(value, 2)}
                   labelStyle={{ fontSize: 12 }}
                 />
                 <Bar

@@ -41,12 +41,7 @@ export interface DashboardRun {
   project_name: string;
   algorithm: string;
   status:
-    | 'pending'
-    | 'queued'
-    | 'running'
-    | 'completed'
-    | 'failed'
-    | 'cancelled';
+    'pending' | 'queued' | 'running' | 'completed' | 'failed' | 'cancelled';
   runtime_seconds: number;
   created_at: string;
   ended_at?: string;

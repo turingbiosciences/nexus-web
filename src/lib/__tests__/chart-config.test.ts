@@ -95,6 +95,25 @@ describe('chart-config', () => {
       const result = formatTooltipValue(-1.5, 2);
       expect(result).toBe('-1.50');
     });
+
+    // Recharts hands a formatter `ValueType | undefined`, so these are shapes
+    // this can genuinely receive. Before it accepted them, `.toFixed()` on a
+    // string threw and took the chart's tooltip down with it.
+    it('formats a numeric string', () => {
+      expect(formatTooltipValue('0.5', 2)).toBe('0.50');
+    });
+
+    it('falls back for a non-numeric string', () => {
+      expect(formatTooltipValue('n/a')).toBe('\u2014');
+    });
+
+    it('falls back for undefined', () => {
+      expect(formatTooltipValue(undefined)).toBe('\u2014');
+    });
+
+    it('falls back for an array of values', () => {
+      expect(formatTooltipValue([1, 2])).toBe('\u2014');
+    });
   });
 
   describe('TOOLTIP_STYLE', () => {

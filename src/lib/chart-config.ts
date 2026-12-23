@@ -81,11 +81,17 @@ export const TOOLTIP_LABEL_STYLE = {
 } as const;
 
 /**
- * Format a numeric value for tooltip display
+ * Format a numeric value for tooltip display.
+ *
+ * Recharts types a tooltip value as `ValueType | undefined` -- a number, a
+ * string, an array of either, or nothing -- so a formatter cannot promise it a
+ * number. Calling `.toFixed()` on whatever arrives is a runtime TypeError, so
+ * coerce and fall back instead of trusting the type.
  */
 export function formatTooltipValue(
-  value: number,
+  value: number | string | readonly (number | string)[] | null | undefined,
   decimals: number = 4
 ): string {
-  return value.toFixed(decimals);
+  const numeric = typeof value === 'number' ? value : Number(value);
+  return Number.isFinite(numeric) ? numeric.toFixed(decimals) : '—';
 }

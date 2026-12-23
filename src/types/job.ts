@@ -6,12 +6,7 @@
  * Possible states for a training job
  */
 export type JobStatus =
-  | 'pending'
-  | 'queued'
-  | 'running'
-  | 'completed'
-  | 'failed'
-  | 'cancelled';
+  'pending' | 'queued' | 'running' | 'completed' | 'failed' | 'cancelled';
 
 /**
  * Job object returned from API

@@ -146,8 +146,8 @@ export function ModelFeatureImportanceCharts({
                     }}
                   />
                   <Tooltip
-                    formatter={(value: number) => formatTooltipValue(value)}
-                    labelFormatter={(label: number) => `Rank ${label}`}
+                    formatter={(value) => formatTooltipValue(value)}
+                    labelFormatter={(label) => `Rank ${label}`}
                     content={({ active, payload }) => {
                       if (active && payload && payload.length) {
                         const data = payload[0].payload as ChartFeature;

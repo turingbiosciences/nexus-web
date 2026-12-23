@@ -21,8 +21,7 @@ interface ApiActivity {
 }
 
 type ApiResponse =
-  | ApiActivity[]
-  | { items?: ApiActivity[]; activities?: ApiActivity[] };
+  ApiActivity[] | { items?: ApiActivity[]; activities?: ApiActivity[] };
 
 /**
  * Map API event_type to internal ProjectActivity type

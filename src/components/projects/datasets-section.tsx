@@ -35,8 +35,7 @@ export function DatasetsSection({
     limit: pageSize,
   });
   const remoteDatasets = datasetsQuery.data as
-    | import('@/types/project').ProjectDataset[]
-    | undefined; // flattened array per hook contract (paginated=false default)
+    import('@/types/project').ProjectDataset[] | undefined; // flattened array per hook contract (paginated=false default)
   const remoteLoading = datasetsQuery.isLoading;
   const nextCursor = (datasetsQuery as { nextCursor?: string }).nextCursor;
   const deleteMutation = useDeleteDatasetMutation(projectId);
