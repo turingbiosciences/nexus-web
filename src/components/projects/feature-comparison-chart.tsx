@@ -186,7 +186,7 @@ export function FeatureComparisonChart({ data }: FeatureComparisonChartProps) {
             label={{ value: 'Value', angle: -90, position: 'insideLeft' }}
           />
           <Tooltip
-            formatter={(value: number) => formatTooltipValue(value)}
+            formatter={(value) => formatTooltipValue(value)}
             contentStyle={TOOLTIP_STYLE}
           />
           <Legend wrapperStyle={{ paddingTop: '5px' }} />

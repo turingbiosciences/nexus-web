@@ -136,7 +136,7 @@ export function FeatureImportanceChart({
             tick={{ fontSize: 12 }}
           />
           <Tooltip
-            formatter={(value: number) => formatTooltipValue(value)}
+            formatter={(value) => formatTooltipValue(value)}
             labelStyle={{ color: '#374151' }}
             contentStyle={TOOLTIP_STYLE}
           />
