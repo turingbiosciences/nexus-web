@@ -22,6 +22,8 @@ describe('Button', () => {
     const button = screen.getByRole('button', { name: /outline/i });
     expect(button).toHaveClass('border');
     expect(button).toHaveClass('border-gray-300');
+    // Must set its own text color: inherited text was unreadable on bg-white.
+    expect(button).toHaveClass('text-brand-900');
   });
 
   it('renders with secondary variant', () => {
@@ -34,6 +36,18 @@ describe('Button', () => {
     render(<Button variant="ghost">Ghost</Button>);
     const button = screen.getByRole('button', { name: /ghost/i });
     expect(button).toHaveClass('hover:bg-accent');
+    expect(button).toHaveClass('text-brand-900');
+  });
+
+  it('lets className override the outline text color', () => {
+    render(
+      <Button variant="outline" className="text-red-600">
+        Delete
+      </Button>
+    );
+    const button = screen.getByRole('button', { name: /delete/i });
+    expect(button).toHaveClass('text-red-600');
+    expect(button).not.toHaveClass('text-brand-900');
   });
 
   it('renders with link variant', () => {
