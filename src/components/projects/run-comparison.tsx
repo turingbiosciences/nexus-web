@@ -68,7 +68,10 @@ export function RunComparison({ runs }: RunComparisonProps) {
   const [oldest] = runs;
   const warning = versionWarning(runs);
   const models = useMemo(
-    () => [...new Set(runs.flatMap((run) => Object.keys(run.scores)))].sort(),
+    () =>
+      [...new Set(runs.flatMap((run) => Object.keys(run.scores)))].sort(
+        (a, b) => a.localeCompare(b)
+      ),
     [runs]
   );
 
