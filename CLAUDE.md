@@ -91,6 +91,8 @@ Rules that keep this secure:
 - The proxy must check authentication before anything else, and must stream both
   request and response bodies. Uploads can be gigabytes and training status is an
   event stream, so never buffer either.
+- Files in Spaces are private. Load result images and reports with
+  `resultFileUrl()`, never from the Spaces address stored in the results.
 - Do not add `resources` to the Logto user config. It causes `invalid_target`
   errors in production.
 - `src/lib/auth.ts`, `src/lib/secret.ts` and `src/lib/api/m2m-token.ts` are server

@@ -13,13 +13,14 @@ const nextConfig: NextConfig = {
       // unsafe-eval and unsafe-inline needed for Next.js dev and runtime
       "script-src 'self' 'unsafe-eval' 'unsafe-inline'",
       "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: https:",
+      // Result images come through /api/turing like all other API traffic.
+      "img-src 'self' data:",
       "font-src 'self'",
       // API traffic is same-origin now ('self'), because the browser calls
       // /api/turing/* instead of an absolute API URL. The ondigitalocean.app
       // entry is only still here for the App Platform apps during cutover;
       // drop it once those are retired.
-      "connect-src 'self' https://*.logto.io https://*.logto.app https://*.ondigitalocean.app https://*.digitaloceanspaces.com https://*.sentry.io",
+      "connect-src 'self' https://*.logto.io https://*.logto.app https://*.ondigitalocean.app https://*.sentry.io",
       // Allow workers for Sentry
       "worker-src 'self' blob:",
       "frame-ancestors 'none'",

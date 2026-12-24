@@ -29,6 +29,7 @@ import { ComputeBadge, type ComputeInfo } from './compute-badge';
 import { useAuthState } from '@/components/providers/auth-state-provider';
 import { authFetch } from '@/lib/auth-fetch';
 import { getApiUrl } from '@/lib/api/utils';
+import { resultFileUrl } from '@/lib/api/result-files';
 import { useToast } from '@/components/ui/toast-provider';
 
 interface AnalysisResult {
@@ -482,11 +483,18 @@ export function ResultsSection({ projectId }: ResultsSectionProps) {
                             />
                             {/* CART Surrogate Analysis */}
                             <CARTAnalysisSection
-                              graphSvgUrl={cartData?.graph_svg_url}
-                              analysisReportUrl={cartData?.analysis_report_url}
+                              graphSvgUrl={resultFileUrl(
+                                projectId,
+                                cartData?.graph_svg_url
+                              )}
+                              analysisReportUrl={resultFileUrl(
+                                projectId,
+                                cartData?.analysis_report_url
+                              )}
                             />
                             {/* Statistical Analysis */}
                             <StatisticalAnalysisSection
+                              projectId={projectId}
                               data={statisticalData}
                             />
                             {/* Per-model Confusion Matrix */}
