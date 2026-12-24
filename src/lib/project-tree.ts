@@ -119,58 +119,77 @@ interface Entry {
   words: string[];
 }
 
-function collectSuggestions(entries: Entry[], depth: number, out: Entry[][]) {
-  if (entries.length < 2) return;
-
-  // One task is named exactly what the others start with, so that is the project.
-  if (depth >= 2 && entries.some((entry) => entry.words.length === depth)) {
-    out.push(entries);
-    return;
-  }
-
-  const byNextWord = new Map<string, Entry[]>();
+/** Splits tasks by the word at `depth`. Names that end before it are left out. */
+function groupByWord(entries: Entry[], depth: number): Map<string, Entry[]> {
+  const byWord = new Map<string, Entry[]>();
   for (const entry of entries) {
     const word = entry.words[depth];
     if (word === undefined) continue;
-    const list = byNextWord.get(word);
+    const list = byWord.get(word);
     if (list) list.push(entry);
-    else byNextWord.set(word, [entry]);
+    else byWord.set(word, [entry]);
+  }
+  return byWord;
+}
+
+/** Whether a name goes on at `depth` with more than a model or a repeat. */
+function hasSubjectWord({ words }: Entry, depth: number): boolean {
+  return depth < words.length && !isVariant(words[depth]);
+}
+
+/**
+ * The sets of tasks that each look like a separate project, or none when the
+ * words read so far already name the project.
+ */
+function splitBySubject(
+  byWord: Map<string, Entry[]>,
+  depth: number
+): Entry[][] {
+  const repeated = [...byWord.values()].filter((list) => list.length > 1);
+  if (depth === 0) return repeated;
+
+  const named = repeated.filter(([entry]) => hasSubjectWord(entry, depth));
+  if (depth === 1) return named;
+
+  // "Survey 2024" means "Survey" is already the subject, whatever follows it.
+  if (depth >= STRONG_PREFIX || [...byWord.keys()].some(isVariant)) return [];
+
+  // In "Survey North raw RF", "raw" is a dataset and not a subject: only a
+  // model follows it.
+  return named.filter((list) =>
+    list.some((entry) => hasSubjectWord(entry, depth + 1))
+  );
+}
+
+/** Finds sets of tasks that share a name, given that `depth` words match. */
+function findSharedNames(entries: Entry[], depth: number): Entry[][] {
+  if (entries.length < 2) return [];
+
+  // One task is named exactly what the others start with, so that is the project.
+  if (depth >= 2 && entries.some(({ words }) => words.length === depth)) {
+    return [entries];
   }
 
   // Everything still agrees: keep reading, so the name is as long as it can be.
-  const [first] = byNextWord;
-  if (byNextWord.size === 1 && first[1].length === entries.length) {
-    // "Survey v2" and "Survey v2 rerun" belong to "Survey", not "Survey v2".
-    if (depth === 0 || !isVariant(first[0])) {
-      collectSuggestions(entries, depth + 1, out);
-      return;
-    }
+  // "Survey v2" and "Survey v2 rerun" belong to "Survey", not "Survey v2".
+  const byWord = groupByWord(entries, depth);
+  const [[word, agreeing] = []] = byWord;
+  if (
+    word !== undefined &&
+    agreeing?.length === entries.length &&
+    (depth === 0 || !isVariant(word))
+  ) {
+    return findSharedNames(entries, depth + 1);
   }
 
-  // "Survey 2024" means "Survey" is already the subject, whatever follows it.
-  const namesVariants = depth >= 2 && [...byNextWord.keys()].some(isVariant);
-  if (depth < STRONG_PREFIX && !namesVariants) {
-    const subjects = [...byNextWord].filter(
-      ([word, list]) =>
-        list.length > 1 &&
-        (depth === 0 || !isVariant(word)) &&
-        // In "Survey North raw RF", "raw" is a dataset and not a subject: only
-        // a model follows it.
-        (depth < 2 ||
-          list.some(({ words }) => {
-            const next = words[depth + 1];
-            return next !== undefined && !isVariant(next);
-          }))
-    );
-    if (subjects.length > 0) {
-      for (const [, list] of subjects) collectSuggestions(list, depth + 1, out);
-      return;
-    }
+  const subjects = splitBySubject(byWord, depth);
+  if (subjects.length > 0) {
+    return subjects.flatMap((list) => findSharedNames(list, depth + 1));
   }
 
   // One shared word is weak evidence unless the rest only names variants.
-  const onlyVariants = [...byNextWord.keys()].every(isVariant);
-  if (depth >= 2 || (depth === 1 && onlyVariants)) out.push(entries);
+  const onlyVariants = [...byWord.keys()].every(isVariant);
+  return depth >= 2 || (depth === 1 && onlyVariants) ? [entries] : [];
 }
 
 /** The existing project's spelling of `name`, or `name` when it is a new one. */
@@ -215,10 +234,7 @@ export function suggestProjects(
     }))
     .filter((entry) => entry.words.length > 0);
 
-  const found: Entry[][] = [];
-  collectSuggestions(entries, 0, found);
-
-  return found
+  return findSharedNames(entries, 0)
     .map((list) => ({
       name: sharedName(list),
       tasks: list.map((entry) => entry.task).sort(byRecent),
