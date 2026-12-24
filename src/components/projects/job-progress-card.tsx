@@ -171,6 +171,8 @@ interface JobProgressCardProps {
   onCancel?: () => void;
   /** Optional callback to dismiss the card */
   onDismiss?: () => void;
+  /** Optional callback to run a failed job again */
+  onRerun?: () => void;
 }
 
 /**
@@ -185,6 +187,7 @@ export function JobProgressCard({
   algorithms = [],
   onCancel,
   onDismiss,
+  onRerun,
 }: JobProgressCardProps) {
   const [elapsedTime, setElapsedTime] = useState(0);
 
@@ -352,6 +355,12 @@ export function JobProgressCard({
                 className="text-red-600 hover:text-red-700 hover:border-red-300"
               >
                 Cancel
+              </Button>
+            )}
+
+            {isComplete && job.status !== 'completed' && onRerun && (
+              <Button size="sm" onClick={onRerun}>
+                Re-run
               </Button>
             )}
 

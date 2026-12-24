@@ -16,15 +16,22 @@ import { ProjectActivityTab } from '@/components/projects/project-activity-tab';
 import { ProjectDatasetsTab } from '@/components/projects/project-datasets-tab';
 import { ProjectSettingsTab } from '@/components/projects/project-settings-tab';
 import { ProjectHeaderCard } from '@/components/projects/project-header-card';
-import { RunModelModal } from '@/components/projects/run-model-modal';
+import {
+  RunModelModal,
+  type RunRequest,
+} from '@/components/projects/run-model-modal';
+import { RunHistorySection } from '@/components/projects/run-history-section';
 import { JobProgressCard } from '@/components/projects/job-progress-card';
 import { ArrowLeft } from 'lucide-react';
 import { useToast } from '@/components/ui/toast-provider';
 import { authFetch } from '@/lib/auth-fetch';
 import { useResults } from '@/lib/queries/results';
+import { useRuns } from '@/lib/queries/runs';
+import { newRunPrefill, rerunPrefill } from '@/lib/run-history';
 import { useJobStatus } from '@/hooks/use-job-status';
 import { getApiBaseUrl } from '@/lib/api/get-api-base';
 import { Job } from '@/types/job';
+import { RunPrefill } from '@/types/run';
 import { getParentName } from '@/lib/project-tree';
 import { IS_MOCK } from '@/config/flags';
 import { useActiveJobPersistence } from '@/hooks/use-active-job-persistence';
@@ -43,6 +50,7 @@ export function ProjectDetailsClient({ projectId }: ProjectDetailsClientProps) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
   const [isRunModalOpen, setIsRunModalOpen] = useState(false);
+  const [runPrefill, setRunPrefill] = useState<RunPrefill | null>(null);
 
   // Use custom hook for persistence
   const { activeJobId, setJobId, clearJobId } =
@@ -61,6 +69,9 @@ export function ProjectDetailsClient({ projectId }: ProjectDetailsClientProps) {
   // Fetch results to get the latest result date (first item of the first page)
   const resultsQuery = useResults(projectId);
   const latestResult = resultsQuery.data?.pages[0]?.results[0];
+
+  const runsQuery = useRuns(projectId);
+  const { refetch: refetchRuns } = runsQuery;
 
   // Callbacks for job completion - defined before useJobStatus
   const handleJobComplete = useCallback(
@@ -130,6 +141,12 @@ export function ProjectDetailsClient({ projectId }: ProjectDetailsClientProps) {
     }
   }, [activeJob]);
 
+  // Keep the run history in step as the job starts, trains and ends.
+  const activeJobStatus = activeJob?.status;
+  useEffect(() => {
+    if (activeJobStatus) refetchRuns();
+  }, [activeJobStatus, refetchRuns]);
+
   // Determine if we're in an initial loading state
   // Show loading if: auth loading, projects loading, OR (no projects data yet AND authenticated)
   const isInitialLoading =
@@ -155,17 +172,22 @@ export function ProjectDetailsClient({ projectId }: ProjectDetailsClientProps) {
     }
   };
 
-  const handleRun = () => {
+  const openRunModal = (prefill: RunPrefill | null) => {
+    setRunPrefill(prefill);
     setIsRunModalOpen(true);
   };
 
-  const handleConfirmRun = async (
-    datasetId: string,
-    targetColumn: string,
-    excludeColumns: string[],
-    earlyStop: boolean,
-    enableParsimonious: boolean
-  ) => {
+  const handleRun = () => openRunModal(newRunPrefill(runsQuery.data));
+
+  // The run on the progress card. It is missing from the history if that could
+  // not be loaded, and then the dialog opens as it does for a new run.
+  const handleRerunActiveJob = () => {
+    const run = runsQuery.data?.runs.find((r) => r.jobId === activeJobId);
+    if (run) openRunModal(rerunPrefill(run));
+    else handleRun();
+  };
+
+  const handleConfirmRun = async (request: RunRequest) => {
     if (!project || !isAuthenticated) return;
 
     setIsRunning(true);
@@ -179,12 +201,12 @@ export function ProjectDetailsClient({ projectId }: ProjectDetailsClientProps) {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            file_id: datasetId,
-            target_column: targetColumn,
-            exclude_columns: excludeColumns,
-            exclude_rows: [],
-            early_stop_on_perfect_auc: earlyStop,
-            enable_parsimonious: enableParsimonious,
+            file_id: request.datasetId,
+            target_column: request.targetColumn,
+            exclude_columns: request.excludeColumns,
+            exclude_rows: request.excludeRows,
+            early_stop_on_perfect_auc: request.earlyStop,
+            enable_parsimonious: request.enableParsimonious,
           }),
         }
       );
@@ -320,6 +342,7 @@ export function ProjectDetailsClient({ projectId }: ProjectDetailsClientProps) {
             activity={jobActivity}
             algorithms={jobAlgorithms}
             onDismiss={handleDismissJob}
+            onRerun={handleRerunActiveJob}
           />
         )}
 
@@ -371,7 +394,15 @@ export function ProjectDetailsClient({ projectId }: ProjectDetailsClientProps) {
 
         {/* Tab Content */}
         {activeTab === 'overview' ? (
-          <ProjectResultsTab projectId={project.id} />
+          <div className="space-y-6">
+            <RunHistorySection
+              history={runsQuery.data}
+              isError={runsQuery.isError}
+              isRunning={isRunning}
+              onRerun={(run) => openRunModal(rerunPrefill(run))}
+            />
+            <ProjectResultsTab projectId={project.id} />
+          </div>
         ) : activeTab === 'activity' ? (
           <ProjectActivityTab projectId={project.id} />
         ) : activeTab === 'datasets' ? (
@@ -394,6 +425,7 @@ export function ProjectDetailsClient({ projectId }: ProjectDetailsClientProps) {
         onClose={() => setIsRunModalOpen(false)}
         projectId={project.id}
         onConfirm={handleConfirmRun}
+        prefill={runPrefill}
       />
     </div>
   );

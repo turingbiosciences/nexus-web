@@ -5,18 +5,25 @@ import { Modal } from '@/components/ui/modal';
 import { Button } from '@/components/ui/button';
 import { useDatasets } from '@/lib/queries/datasets';
 import { Loader2 } from 'lucide-react';
+import { RunPrefill } from '@/types/run';
+
+/** The choices made in the dialog. */
+export interface RunRequest {
+  datasetId: string;
+  targetColumn: string;
+  excludeColumns: string[];
+  excludeRows: number[];
+  earlyStop: boolean;
+  enableParsimonious: boolean;
+}
 
 interface RunModelModalProps {
   isOpen: boolean;
   onClose: () => void;
   projectId: string;
-  onConfirm: (
-    datasetId: string,
-    targetColumn: string,
-    excludeColumns: string[],
-    earlyStop: boolean,
-    enableParsimonious: boolean
-  ) => void;
+  onConfirm: (request: RunRequest) => void;
+  /** Settings from an earlier run to start from. */
+  prefill?: RunPrefill | null;
 }
 
 export function RunModelModal({
@@ -24,6 +31,7 @@ export function RunModelModal({
   onClose,
   projectId,
   onConfirm,
+  prefill = null,
 }: RunModelModalProps) {
   const [selectedDatasetId, setSelectedDatasetId] = useState<string>('');
   const [targetColumn, setTargetColumn] = useState<string>('');
@@ -32,10 +40,9 @@ export function RunModelModal({
   // The parsimonious re-run is the recommended path, so it is opt-out.
   const [enableParsimonious, setEnableParsimonious] = useState<boolean>(true);
 
-  // Fetch latest 3 datasets
+  // All of them, because a re-run can use an old dataset.
   const { data: datasetsData, isLoading } = useDatasets(projectId, {
     enabled: isOpen,
-    limit: 3,
   });
 
   // Memoize sorted datasets to prevent O(N log N) sorting on every render
@@ -47,41 +54,73 @@ export function RunModelModal({
       : [];
   }, [datasetsData]);
 
-  // Reset selection when modal opens/closes
+  const saved = prefill?.settings;
+  const isRerun = prefill?.isRerun ?? false;
+
+  // Start from the saved settings, or empty, each time the dialog opens. Only a
+  // re-run chooses the dataset: a new run is usually for a different one.
   useEffect(() => {
     if (isOpen) {
-      setSelectedDatasetId('');
-      setTargetColumn('');
-      setExcludeColumns('');
-      setEarlyStop(false);
-      setEnableParsimonious(true);
+      setSelectedDatasetId(isRerun && saved ? saved.fileId : '');
+      setTargetColumn(saved?.targetColumn ?? '');
+      setExcludeColumns(saved?.excludeColumns.join(', ') ?? '');
+      setEarlyStop(saved?.earlyStop ?? false);
+      setEnableParsimonious(saved?.enableParsimonious ?? true);
     }
-  }, [isOpen]);
+  }, [isOpen, isRerun, saved]);
+
+  // The saved dataset may have been deleted since.
+  const hasSelection = datasets.some((d) => d.id === selectedDatasetId);
+  const savedDatasetIsGone =
+    isRerun && !isLoading && !datasets.some((d) => d.id === saved?.fileId);
+  const hasUnrecordedOptions =
+    saved && (saved.earlyStop === null || saved.enableParsimonious === null);
+
+  const canConfirm = hasSelection && targetColumn.trim().length > 0;
 
   const handleConfirm = () => {
-    if (selectedDatasetId && targetColumn) {
+    if (canConfirm) {
       // Parse comma-separated exclude columns into array
       const excludeColumnsArray = excludeColumns
         .split(',')
         .map((col) => col.trim())
         .filter((col) => col.length > 0);
 
-      onConfirm(
-        selectedDatasetId,
+      onConfirm({
+        datasetId: selectedDatasetId,
         targetColumn,
-        excludeColumnsArray,
+        excludeColumns: excludeColumnsArray,
+        // Row numbers only mean something in the file they were chosen for.
+        excludeRows:
+          isRerun && saved?.fileId === selectedDatasetId
+            ? saved.excludeRows
+            : [],
         earlyStop,
-        enableParsimonious
-      );
+        enableParsimonious,
+      });
       onClose();
     }
   };
 
-  const canConfirm = selectedDatasetId && targetColumn.trim().length > 0;
-
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Start ML Training">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={isRerun ? 'Re-run Training' : 'Start ML Training'}
+    >
       <div className="space-y-6">
+        {prefill && (
+          <div className="rounded-md border border-brand-200 bg-brand-50 p-3 text-sm text-brand-900 space-y-1">
+            <p>{prefill.source}</p>
+            {hasUnrecordedOptions && (
+              <p>
+                That run didn&apos;t save its Quick Test and Parsimonious Re-run
+                choices, so check those two below.
+              </p>
+            )}
+          </div>
+        )}
+
         {/* Dataset Selection */}
         <div>
           <label
@@ -120,6 +159,11 @@ export function RunModelModal({
               No datasets available. Please upload a dataset first.
             </p>
           )}
+          {savedDatasetIsGone && datasets.length > 0 && (
+            <p className="mt-1 text-xs text-amber-700">
+              The dataset from that run has been deleted. Choose another one.
+            </p>
+          )}
         </div>
 
         {/* Target Column Input */}
@@ -137,7 +181,7 @@ export function RunModelModal({
             onChange={(e) => setTargetColumn(e.target.value)}
             placeholder="Enter target column name"
             className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-brand-500 text-gray-900 placeholder:text-gray-600"
-            disabled={!selectedDatasetId}
+            disabled={!hasSelection}
           />
           <p className="mt-1 text-xs text-gray-500">
             The column name in your dataset to use as the prediction target
@@ -159,7 +203,7 @@ export function RunModelModal({
             onChange={(e) => setExcludeColumns(e.target.value)}
             placeholder="e.g., ID, timestamp, patient_name"
             className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-brand-500 text-gray-900 placeholder:text-gray-600"
-            disabled={!selectedDatasetId}
+            disabled={!hasSelection}
           />
           <p className="mt-1 text-xs text-gray-500">
             Comma-separated list of column names to exclude from training
@@ -214,7 +258,7 @@ export function RunModelModal({
             Cancel
           </Button>
           <Button onClick={handleConfirm} disabled={!canConfirm}>
-            Confirm
+            {isRerun ? 'Start re-run' : 'Confirm'}
           </Button>
         </div>
       </div>
