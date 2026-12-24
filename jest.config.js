@@ -18,11 +18,9 @@ const customJestConfig = {
     'remark-gfm': '<rootDir>/src/__mocks__/remark-gfm.ts',
   },
   testMatch: ['**/__tests__/**/*.(ts|tsx)', '**/?(*.)+(test|spec).(ts|tsx)'],
-  collectCoverageFrom: [
-    'src/**/*.{ts,tsx}',
-    '!src/**/*.d.ts',
-    '!src/app/**', // exclude Next.js route files for now
-  ],
+  // Covers src/app too: SonarCloud counts any file missing from this report as
+  // untested, and the API routes there do have tests.
+  collectCoverageFrom: ['src/**/*.{ts,tsx}', '!src/**/*.d.ts'],
   collectCoverage: true,
   coverageDirectory: 'coverage',
   coverageReporters: ['text', 'lcov', 'json'],
