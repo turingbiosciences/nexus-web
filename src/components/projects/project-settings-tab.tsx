@@ -154,7 +154,7 @@ export function ProjectSettingsTab({
                 <Button
                   onClick={handleDelete}
                   disabled={isDeleting}
-                  className="bg-red-600 hover:bg-red-700 text-white"
+                  className="bg-danger hover:bg-danger-hover text-white"
                 >
                   {isDeleting ? 'Deleting...' : 'Yes, Delete Task'}
                 </Button>

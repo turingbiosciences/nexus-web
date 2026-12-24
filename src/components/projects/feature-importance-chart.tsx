@@ -17,11 +17,12 @@ import {
   FeatureImportanceData,
 } from '@/lib/utils/parse-feature-importance';
 import {
-  CHART_COLORS,
+  TOOLTIP_LABEL_STYLE,
   TOOLTIP_STYLE,
   formatTooltipValue,
   getChartColor,
 } from '@/lib/chart-config';
+import { useChartColors } from '@/hooks/use-theme';
 
 const ALGORITHM_MEASURES: Record<
   string,
@@ -66,6 +67,7 @@ export function FeatureImportanceChart({
   featureImportance,
 }: FeatureImportanceChartProps) {
   // Parse feature importance data using shared utility, memoized to prevent O(N log N) recalculation on render
+  const chartColors = useChartColors();
   const features = useMemo(
     () => parseFeatureImportance(featureImportance),
     [featureImportance]
@@ -73,7 +75,7 @@ export function FeatureImportanceChart({
 
   if (features.length === 0) {
     return (
-      <div className="border rounded-lg p-4 bg-white">
+      <div className="border rounded-lg p-4 bg-surface">
         <div className="mb-4">
           <h4 className="font-semibold text-gray-900 capitalize">
             {modelName.replace(/_/g, ' ')}
@@ -93,7 +95,7 @@ export function FeatureImportanceChart({
   const topFeatures = features.slice(0, 10);
 
   return (
-    <div className="border rounded-lg p-4 bg-white">
+    <div className="border rounded-lg p-4 bg-surface">
       <div className="mb-4">
         <div className="flex items-center gap-2">
           <h4 className="font-semibold text-gray-900 capitalize">
@@ -105,12 +107,12 @@ export function FeatureImportanceChart({
             return (
               <div className="group relative">
                 <Info className="h-4 w-4 text-gray-400 cursor-help hover:text-gray-600 transition-colors" />
-                <div className="absolute left-0 bottom-full mb-2 hidden group-hover:block w-64 p-3 bg-gray-900 text-white text-xs rounded-lg shadow-xl z-50">
+                <div className="absolute left-0 bottom-full mb-2 hidden group-hover:block w-64 p-3 bg-inverse text-white text-xs rounded-lg shadow-xl z-50">
                   <p className="font-bold mb-1">{measure.label}</p>
                   <p className="opacity-90 leading-relaxed">
                     {measure.description}
                   </p>
-                  <div className="absolute left-1.5 -bottom-1 border-4 border-transparent border-t-gray-900" />
+                  <div className="absolute left-1.5 -bottom-1 border-4 border-transparent border-t-inverse" />
                 </div>
               </div>
             );
@@ -137,14 +139,15 @@ export function FeatureImportanceChart({
           />
           <Tooltip
             formatter={(value) => formatTooltipValue(value)}
-            labelStyle={{ color: '#374151' }}
+            labelStyle={TOOLTIP_LABEL_STYLE}
+            itemStyle={TOOLTIP_LABEL_STYLE}
             contentStyle={TOOLTIP_STYLE}
           />
           <Bar dataKey="importance" radius={[0, 4, 4, 0]}>
             {topFeatures.map((_, index) => (
               <Cell
                 key={`cell-${index}`}
-                fill={getChartColor(CHART_COLORS.brandGradient, index)}
+                fill={getChartColor(chartColors.brandGradient, index)}
               />
             ))}
           </Bar>

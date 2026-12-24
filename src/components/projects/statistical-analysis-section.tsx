@@ -66,7 +66,7 @@ function FeaturePanel({
           id={panelId}
           role="region"
           aria-labelledby={buttonId}
-          className="p-4 bg-white space-y-4"
+          className="p-4 bg-surface space-y-4"
         >
           {cutoff && (
             <div>
@@ -129,6 +129,7 @@ function FeaturePanel({
               <h5 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
                 Distribution &amp; 95% CI by Class
               </h5>
+              {/* The plot is drawn with dark text, so its backing stays light. */}
               <div className="border rounded overflow-auto bg-[#f9fafb] p-2">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img

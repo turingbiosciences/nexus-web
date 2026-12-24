@@ -13,11 +13,11 @@ const buttonVariants = cva(
         destructive:
           'bg-destructive text-destructive-foreground hover:bg-destructive/90',
         outline:
-          'border border-gray-300 bg-white text-brand-900 hover:bg-gray-100 hover:border-gray-400 hover:shadow-sm',
+          'border border-gray-300 bg-surface text-brand-900 hover:bg-gray-100 hover:border-gray-400 hover:shadow-sm',
         secondary:
           'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         ghost: 'text-brand-900 hover:bg-accent hover:text-accent-foreground',
-        link: 'text-primary underline-offset-4 hover:underline',
+        link: 'text-brand-600 underline-offset-4 hover:underline',
       },
       size: {
         default: 'h-10 px-4 py-2',

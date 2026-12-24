@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
+import { THEME_INIT_SCRIPT } from '@/lib/theme';
 import { BRAND_NAME, BRAND_DESCRIPTION } from '@/lib/brand';
 import { ReactQueryProvider } from '@/components/providers/react-query-provider';
 import { AuthProvider } from '@/components/auth/auth-provider';
@@ -24,7 +25,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    // The script below sets data-theme before React loads, so the attribute
+    // never matches the server's markup.
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* Runs before first paint, so a dark page never flashes white. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className={inter.className}>
         <ToastProvider>
           <AuthProvider>

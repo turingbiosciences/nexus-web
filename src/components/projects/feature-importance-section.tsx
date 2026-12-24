@@ -20,14 +20,14 @@ export function FeatureImportanceSection({
         </h3>
         <div className="group relative">
           <Info className="h-4 w-4 text-gray-400 cursor-help hover:text-gray-600 transition-colors" />
-          <div className="absolute left-0 bottom-full mb-2 hidden group-hover:block w-72 p-3 bg-gray-900 text-white text-xs rounded-lg shadow-xl z-50">
+          <div className="absolute left-0 bottom-full mb-2 hidden group-hover:block w-72 p-3 bg-inverse text-white text-xs rounded-lg shadow-xl z-50">
             <p className="font-bold mb-1">Score Normalization</p>
             <p className="opacity-90 leading-relaxed">
               Different algorithms use unique internal measures for feature
               importance. All scores have been normalized to a 0–100 scale for
               direct visual comparison across models.
             </p>
-            <div className="absolute left-1.5 -bottom-1 border-4 border-transparent border-t-gray-900" />
+            <div className="absolute left-1.5 -bottom-1 border-4 border-transparent border-t-inverse" />
           </div>
         </div>
       </div>

@@ -50,6 +50,29 @@ export const BRAND_SCALE = {
   950: '#0C2029',
 } as const;
 
+/**
+ * The same scale for the dark theme. It runs the other way: low steps are dark
+ * tints for backgrounds and high steps are light, for text. That lets
+ * `bg-brand-50 text-brand-800` stay readable in both themes with no `dark:`
+ * variants. 500 is unchanged because it is only used for non-text UI.
+ *
+ * Because 600 is light here, never put white text on `bg-brand-600`. Use
+ * `bg-primary`, which stays teal in both themes.
+ */
+export const BRAND_SCALE_DARK = {
+  50: '#122C35',
+  100: '#163A45',
+  200: '#1F4F5C',
+  300: '#2C6B7A',
+  400: '#3B8796',
+  500: '#2A91A2',
+  600: '#5BBCCB',
+  700: '#7FCDD9',
+  800: '#A6DEE6',
+  900: '#D3EFF3',
+  950: '#EFF8FA',
+} as const;
+
 /** Product name, as it appears in the title bar and the footer. */
 export const BRAND_NAME = 'Turing Biosciences';
 

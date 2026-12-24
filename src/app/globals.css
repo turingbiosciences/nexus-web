@@ -1,6 +1,10 @@
 @import 'tailwindcss';
 @plugin "@tailwindcss/typography";
 
+/* The theme is an attribute on <html>, set by src/lib/theme.ts. Most components
+   need no dark: variants, because the color scales below switch by themselves. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
 /**
  * Design Tokens
  * Centralized color and spacing values for easier maintenance.
@@ -9,13 +13,24 @@
  * source of truth and documents each value; keep the two in step.
  */
 :root {
-  /* The app is light-only: components hardcode light surfaces (bg-white,
-     bg-gray-50), so text must not follow the OS dark-mode setting. */
   color-scheme: light;
 
   /* Base colors */
   --background: #ffffff;
   --foreground: #171717;
+
+  /* Cards, panels, modals and the header. Use bg-surface, not bg-white. */
+  --surface: #ffffff;
+
+  /* Dark fill under white text in both themes: tooltips, selected toggles */
+  --inverse: oklch(21% 0.034 264.665); /* gray-900 */
+
+  /* Destructive button fill, under white text in both themes */
+  --danger: oklch(57.7% 0.245 27.325); /* red-600 */
+  --danger-hover: oklch(50.5% 0.213 27.518); /* red-700 */
+
+  /* Strongest shading in the confusion matrix */
+  --heatmap-max-alpha: 0.85;
 
   /* Named brand colours, from the marketing site */
   --color-brand-ink: #13303d;
@@ -44,13 +59,9 @@
   --radius-lg: 0.75rem;
 }
 
-@theme inline {
-  /* Map design tokens to Tailwind theme */
-  /* Cards and panels */
-  --color-surface: #ffffff;
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-
+/* Not inline: utilities must read these through var() for the dark theme to be
+   able to change them. */
+@theme static {
   /* Brand scale, driving the `brand-*` utilities (bg-brand-600, text-brand-700
      and so on). 600 is the brand teal; 900 is the brand ink. */
   --color-brand-50: #eff8fa;
@@ -64,18 +75,29 @@
   --color-brand-800: #174e58;
   --color-brand-900: #13303d;
   --color-brand-950: #0c2029;
+}
+
+@theme inline {
+  /* Map design tokens to Tailwind theme */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-inverse: var(--inverse);
+  --color-danger: var(--danger);
+  --color-danger-hover: var(--danger-hover);
 
   /* Primary color for buttons and interactive elements */
   --color-primary: #1c7c8a; /* brand-600 */
+  --color-primary-hover: #176571; /* brand-700 */
   --color-primary-foreground: #ffffff;
 
   /* Secondary color */
-  --color-secondary: #f3f4f6; /* gray-100 */
-  --color-secondary-foreground: #111827; /* gray-900 */
+  --color-secondary: var(--color-gray-100);
+  --color-secondary-foreground: var(--color-gray-900);
 
   /* Hover surface for ghost buttons */
-  --color-accent: #eff8fa; /* brand-50 */
-  --color-accent-foreground: #13303d; /* brand-900 */
+  --color-accent: var(--color-brand-50);
+  --color-accent-foreground: var(--color-brand-900);
 
   /* Focus ring */
   --color-ring: #2a91a2; /* brand-500 */
@@ -97,6 +119,129 @@
   --text-yellow-600: #f59e0b;
 }
 
+/**
+ * Dark theme
+ *
+ * Scales run the other way from light: low steps are dark backgrounds, high
+ * steps are light text. So `bg-red-50 text-red-800` works in both themes. Steps
+ * 400 and 500 of the status colors stay as they are, for icons and dots.
+ *
+ * A solid fill under white text must not use a scale step, because it would turn
+ * light. Use bg-primary, bg-danger or bg-inverse.
+ */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --background: #0f181c;
+  --foreground: #edf2f4;
+  --surface: #172329;
+  --inverse: #344751;
+  --danger: #c62f2f;
+  --danger-hover: #a92626;
+  --heatmap-max-alpha: 0.55;
+
+  /* Neutrals, tinted toward the brand ink */
+  --color-gray-50: #0f181c;
+  --color-gray-100: #1f2e35;
+  --color-gray-200: #2a3b43;
+  --color-gray-300: #3f535d;
+  --color-gray-400: #82959f;
+  --color-gray-500: #96a7b0;
+  --color-gray-600: #abbac2;
+  --color-gray-700: #c3d0d6;
+  --color-gray-800: #d9e2e6;
+  --color-gray-900: #edf2f4;
+
+  /* BRAND_SCALE_DARK in src/lib/brand.ts */
+  --color-brand-50: #122c35;
+  --color-brand-100: #163a45;
+  --color-brand-200: #1f4f5c;
+  --color-brand-300: #2c6b7a;
+  --color-brand-400: #3b8796;
+  --color-brand-500: #2a91a2;
+  --color-brand-600: #5bbccb;
+  --color-brand-700: #7fcdd9;
+  --color-brand-800: #a6dee6;
+  --color-brand-900: #d3eff3;
+  --color-brand-950: #eff8fa;
+
+  --color-red-50: #331a1d;
+  --color-red-100: #46201f;
+  --color-red-200: #6b2b2b;
+  --color-red-300: #8f3a3a;
+  --color-red-600: #f98080;
+  --color-red-700: #fca5a5;
+  --color-red-800: #fecaca;
+  --color-red-900: #fee2e2;
+
+  --color-green-50: #11291f;
+  --color-green-100: #163a2a;
+  --color-green-200: #1f5139;
+  --color-green-600: #4ade80;
+  --color-green-700: #86efac;
+  --color-green-800: #bbf7d0;
+  --color-green-900: #dcfce7;
+
+  --color-yellow-50: #2d2614;
+  --color-yellow-100: #453a18;
+  --color-yellow-200: #5e4d1c;
+  --color-yellow-600: #facc15;
+  --color-yellow-700: #fde047;
+  --color-yellow-800: #fef08a;
+  --color-yellow-900: #fef9c3;
+
+  --color-amber-50: #2f2413;
+  --color-amber-100: #463317;
+  --color-amber-200: #61461b;
+  --color-amber-600: #fbbf24;
+  --color-amber-700: #fcd34d;
+  --color-amber-800: #fde68a;
+  --color-amber-900: #fef3c7;
+
+  --color-purple-50: #261d38;
+  --color-purple-100: #35264f;
+  --color-purple-200: #4b356e;
+  --color-purple-600: #c084fc;
+  --color-purple-700: #d8b4fe;
+  --color-purple-800: #e9d5ff;
+  --color-purple-900: #f3e8ff;
+
+  /* Recharts sets grid colors as SVG attributes, which CSS wins over, but sets text
+     fill as an inline style, which only !important can override. */
+  .recharts-cartesian-axis-tick-value,
+  .recharts-label {
+    fill: var(--color-gray-500) !important;
+  }
+
+  .recharts-cartesian-grid line {
+    stroke: var(--color-gray-200);
+  }
+
+  .recharts-cartesian-axis-line,
+  .recharts-cartesian-axis-tick-line {
+    stroke: var(--color-gray-300);
+  }
+
+  .recharts-rectangle.recharts-tooltip-cursor {
+    fill: var(--color-gray-100);
+    stroke: var(--color-gray-200);
+  }
+
+  .recharts-curve.recharts-tooltip-cursor {
+    stroke: var(--color-gray-300);
+  }
+}
+
+/* Tailwind borders default to the text color, which is near-white here and
+   would outline every bare `border`. */
+@layer base {
+  :root[data-theme='dark'] *,
+  :root[data-theme='dark'] ::before,
+  :root[data-theme='dark'] ::after {
+    border-color: var(--color-gray-200);
+  }
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
@@ -115,7 +260,7 @@ body {
 
   /* Card utility */
   .card {
-    @apply bg-white rounded-lg shadow-sm p-4;
+    @apply bg-surface rounded-lg shadow-sm p-4;
   }
 
   /* Card title utility */
@@ -125,7 +270,7 @@ body {
 
   /* Borderless card variant */
   .card--borderless {
-    @apply bg-white rounded-lg p-4; /* no border, no shadow */
+    @apply bg-surface rounded-lg p-4; /* no border, no shadow */
   }
 
   /* Alert base styles */
@@ -147,7 +292,7 @@ body {
 
   /* Button base */
   .btn-primary {
-    @apply inline-flex items-center justify-center rounded-lg font-medium transition-colors bg-brand-600 hover:bg-brand-700 text-white;
+    @apply inline-flex items-center justify-center rounded-lg font-medium transition-colors bg-primary hover:bg-primary-hover text-white;
   }
 
   .btn-secondary {

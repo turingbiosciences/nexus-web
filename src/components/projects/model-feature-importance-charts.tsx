@@ -15,11 +15,8 @@ import {
   findElbowPoint,
   FeatureImportanceData,
 } from '@/lib/utils/parse-feature-importance';
-import {
-  CHART_COLORS,
-  formatTooltipValue,
-  getChartColor,
-} from '@/lib/chart-config';
+import { formatTooltipValue, getChartColor } from '@/lib/chart-config';
+import { useChartColors } from '@/hooks/use-theme';
 import { ModelConfig } from '@/types/model-config';
 
 interface ModelFeatureImportanceChartsProps {
@@ -45,6 +42,7 @@ export function ModelFeatureImportanceCharts({
 }: ModelFeatureImportanceChartsProps) {
   // Memoize the expensive data parsing and transformation logic
   // This prevents re-parsing features and recalculating elbow points on every render
+  const chartColors = useChartColors();
   const modelCharts = useMemo(() => {
     const charts: Array<{
       modelName: string;
@@ -99,7 +97,7 @@ export function ModelFeatureImportanceCharts({
   }
 
   return (
-    <div className="border rounded-lg p-4 bg-white space-y-6">
+    <div className="border rounded-lg p-4 bg-surface space-y-6">
       <div>
         <h4 className="font-semibold text-gray-900">
           Feature Importance by Rank
@@ -152,7 +150,7 @@ export function ModelFeatureImportanceCharts({
                       if (active && payload && payload.length) {
                         const data = payload[0].payload as ChartFeature;
                         return (
-                          <div className="bg-white border border-gray-200 rounded p-2 shadow-sm">
+                          <div className="bg-surface border border-gray-200 rounded p-2 shadow-sm">
                             <p className="text-xs font-medium text-gray-900">
                               {data.feature}
                             </p>
@@ -171,7 +169,7 @@ export function ModelFeatureImportanceCharts({
                   <Line
                     type="monotone"
                     dataKey="importance"
-                    stroke={getChartColor(CHART_COLORS.multiModel, index)}
+                    stroke={getChartColor(chartColors.multiModel, index)}
                     strokeWidth={2}
                     dot={{ r: 3 }}
                     activeDot={{ r: 5 }}

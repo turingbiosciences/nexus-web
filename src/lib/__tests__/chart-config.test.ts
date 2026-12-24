@@ -135,11 +135,11 @@ describe('chart-config', () => {
 
   describe('TOOLTIP_STYLE', () => {
     it('has expected backgroundColor', () => {
-      expect(TOOLTIP_STYLE.backgroundColor).toBe('#fff');
+      expect(TOOLTIP_STYLE.backgroundColor).toBe('var(--surface)');
     });
 
     it('has expected border', () => {
-      expect(TOOLTIP_STYLE.border).toBe('1px solid #e5e7eb');
+      expect(TOOLTIP_STYLE.border).toBe('1px solid var(--color-gray-200)');
     });
 
     it('has expected borderRadius', () => {
@@ -149,7 +149,7 @@ describe('chart-config', () => {
 
   describe('TOOLTIP_LABEL_STYLE', () => {
     it('has expected color', () => {
-      expect(TOOLTIP_LABEL_STYLE.color).toBe('#374151');
+      expect(TOOLTIP_LABEL_STYLE.color).toBe('var(--color-gray-700)');
     });
   });
 });

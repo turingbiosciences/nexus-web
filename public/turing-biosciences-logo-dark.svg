@@ -1,0 +1,15 @@
+<svg width="320" height="70" viewBox="0 0 320 70" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Turing Biosciences">
+  <!-- Dark-theme copy of turing-biosciences-logo.svg; keep the two in step.
+       Mark and wordmark from the marketing site. The serif stack matches the
+       site's own: Source Serif 4, falling back to Cambria and Georgia, which
+       are present on most machines. -->
+  <g transform="translate(4 9) scale(1.86)">
+    <path d="M4 13h18M13 4v18" stroke="#B9CBD2" stroke-width="2"/>
+    <circle cx="4" cy="13" r="3" fill="#2A91A2"/>
+    <circle cx="22" cy="13" r="3" fill="#2A91A2"/>
+    <circle cx="13" cy="4" r="3" fill="#2A91A2"/>
+    <circle cx="13" cy="22" r="3" fill="#2A91A2"/>
+    <circle cx="13" cy="13" r="4.5" fill="#E0A458"/>
+  </g>
+  <text x="62" y="45" font-family="Source Serif 4,Cambria,Georgia,serif" font-size="29" font-weight="700" letter-spacing="-0.3" fill="#EDF2F4">Turing Biosciences</text>
+</svg>

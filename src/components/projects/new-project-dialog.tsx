@@ -101,7 +101,7 @@ export function NewProjectDialog({
               value={parent}
               onChange={(e) => setParent(e.target.value)}
               maxLength={255}
-              className="w-full px-3 py-2 border border-gray-300 bg-white text-gray-900 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 bg-surface text-gray-900 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-transparent"
               placeholder="Choose a project or type a new name"
             />
             <datalist id={`${ids}-parents`}>

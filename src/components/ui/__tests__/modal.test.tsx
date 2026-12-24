@@ -127,7 +127,9 @@ describe('Modal', () => {
         </Modal>
       );
 
-      const modalContent = screen.getByText('Test Modal').closest('.bg-white');
+      const modalContent = screen
+        .getByText('Test Modal')
+        .closest('.bg-surface');
       expect(modalContent).toHaveClass('custom-class');
     });
   });

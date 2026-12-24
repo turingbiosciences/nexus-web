@@ -56,6 +56,7 @@ export function CARTAnalysisSection({
       </h3>
 
       {graphSvgUrl && (
+        // The tree is drawn with dark text, so its backing stays white.
         <div className="border rounded-lg overflow-auto bg-white p-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -88,7 +89,7 @@ export function CARTAnalysisSection({
             </svg>
           </button>
           {expanded && (
-            <div className="p-4 bg-white">
+            <div className="p-4 bg-surface">
               {reportError ? (
                 <p className="text-sm text-red-500">
                   Failed to load analysis report.
@@ -96,7 +97,7 @@ export function CARTAnalysisSection({
               ) : reportText === null ? (
                 <p className="text-sm text-gray-400">Loading…</p>
               ) : (
-                <div className="prose prose-sm max-w-none text-gray-700">
+                <div className="prose prose-sm dark:prose-invert max-w-none text-gray-700">
                   <Markdown remarkPlugins={REMARK_PLUGINS}>
                     {reportText}
                   </Markdown>

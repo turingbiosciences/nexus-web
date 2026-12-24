@@ -12,10 +12,12 @@ import {
 } from 'recharts';
 import { parseFeatureImportanceByModel } from '@/lib/utils/parse-feature-importance';
 import {
-  CHART_COLORS,
+  TOOLTIP_LABEL_STYLE,
+  TOOLTIP_STYLE,
   formatTooltipValue,
   getChartColor,
 } from '@/lib/chart-config';
+import { useChartColors } from '@/hooks/use-theme';
 
 interface NormalizedFeatureImportanceChartProps {
   data: Record<string, unknown>;
@@ -24,6 +26,7 @@ interface NormalizedFeatureImportanceChartProps {
 export function NormalizedFeatureImportanceChart({
   data,
 }: NormalizedFeatureImportanceChartProps) {
+  const chartColors = useChartColors();
   // Parse using shared utility, memoized to prevent O(N log N) recalculation on render
   const modelCharts = useMemo(
     () => parseFeatureImportanceByModel(data, 10),
@@ -32,7 +35,7 @@ export function NormalizedFeatureImportanceChart({
 
   if (modelCharts.length === 0) {
     return (
-      <div className="border rounded-lg p-4 bg-white">
+      <div className="border rounded-lg p-4 bg-surface">
         <h4 className="font-semibold text-gray-900 mb-2">
           Normalized Feature Importance by Model
         </h4>
@@ -52,7 +55,7 @@ export function NormalizedFeatureImportanceChart({
   }
 
   return (
-    <div className="border rounded-lg p-4 bg-white space-y-6">
+    <div className="border rounded-lg p-4 bg-surface space-y-6">
       <div>
         <h4 className="font-semibold text-gray-900">
           Normalized Feature Importance by Model
@@ -88,12 +91,14 @@ export function NormalizedFeatureImportanceChart({
                 <Tooltip
                   formatter={(value) => formatTooltipValue(value, 2)}
                   labelStyle={{ fontSize: 12 }}
+                  itemStyle={TOOLTIP_LABEL_STYLE}
+                  contentStyle={TOOLTIP_STYLE}
                 />
                 <Bar
                   dataKey="normalized_importance"
                   name="Importance"
                   fill={getChartColor(
-                    CHART_COLORS.brandGradientReverse,
+                    chartColors.brandGradientReverse,
                     modelIndex
                   )}
                 />

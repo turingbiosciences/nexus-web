@@ -117,7 +117,7 @@ describe('ToastProvider', () => {
     await user.click(button);
 
     const toast = screen.getByRole('status');
-    expect(toast).toHaveClass('bg-white');
+    expect(toast).toHaveClass('bg-surface');
     expect(toast).not.toHaveClass('border-red-300');
   });
 
