@@ -6,7 +6,7 @@
  * TURING_API_INTERNAL_URL (http://api:8080 in the compose stack), which is not
  * published to the host and therefore unreachable from the internet or the VPC.
  *
- * Three properties matter here and are easy to break:
+ * Four properties matter here and are easy to break:
  *
  *   1. AUTHENTICATION FIRST. Without the Logto check below this becomes an open
  *      relay that hands the whole internal API to the internet — strictly worse
@@ -16,6 +16,9 @@
  *      request and response bodies are passed through as streams.
  *   3. THE TOKEN STAYS SERVER-SIDE. It is attached here and never serialized
  *      into a response.
+ *   4. THE USER COMES FROM THE SESSION. The token is the same for everyone, so
+ *      the API learns who is asking from USER_HEADER. It trusts that header from
+ *      this app, which means a browser must never be able to set it.
  */
 
 import { NextRequest, NextResponse } from 'next/server';
@@ -59,6 +62,9 @@ function createLogtoClient(): LogtoClient {
   return new LogtoClient(logtoConfig);
 }
 
+/** Tells the API which user a request is for. Must match app/auth.py there. */
+const USER_HEADER = 'x-nexus-user';
+
 /**
  * Headers we must not copy upstream. Hop-by-hop headers are meaningless across
  * a proxy boundary, and `authorization`/`cookie` are dropped deliberately: the
@@ -78,6 +84,9 @@ const STRIPPED_REQUEST_HEADERS = new Set([
   'trailer',
   'authorization',
   'cookie',
+  // Set below from the session. A copy from the browser would let one user act
+  // as another.
+  USER_HEADER,
   'content-length',
   // Let undici negotiate its own encoding; a forwarded value can produce a body
   // the runtime will not decode.
@@ -121,15 +130,17 @@ async function handle(
   ctx: { params: Promise<{ path?: string[] }> }
 ): Promise<Response> {
   // --- 1. Authenticate -----------------------------------------------------
+  let userId: string;
   try {
-    const { isAuthenticated } = await createLogtoClient().getLogtoContext(req, {
-      // This route needs one fact -- is there a valid session -- which comes
-      // from the cookie. No reason to also fetch userInfo or organization
-      // tokens from Logto on every proxied API request.
-      fetchUserInfo: false,
-      getAccessToken: false,
-      getOrganizationToken: false,
-    });
+    const { isAuthenticated, claims } =
+      await createLogtoClient().getLogtoContext(req, {
+        // This route needs to know whether there is a valid session and whose
+        // it is. Both come from the cookie. No reason to also fetch userInfo or
+        // organization tokens from Logto on every proxied API request.
+        fetchUserInfo: false,
+        getAccessToken: false,
+        getOrganizationToken: false,
+      });
 
     if (!isAuthenticated) {
       // Logged because this branch is otherwise invisible: it returns 401
@@ -147,6 +158,15 @@ async function handle(
       );
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+
+    if (!claims?.sub) {
+      logger.error(
+        { path: req.nextUrl.pathname, method: req.method },
+        'API proxy rejected request: session has no user ID'
+      );
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+    userId = claims.sub;
   } catch (err) {
     logger.error({ err }, 'API proxy authentication check failed');
     return NextResponse.json(
@@ -194,6 +214,7 @@ async function handle(
     }
   });
   headers.set('authorization', `Bearer ${token}`);
+  headers.set(USER_HEADER, userId);
   // Give the API something useful in its logs.
   const forwardedFor = req.headers.get('x-forwarded-for');
   if (forwardedFor) headers.set('x-forwarded-for', forwardedFor);
