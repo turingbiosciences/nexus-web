@@ -33,7 +33,7 @@ let unsavedTheme: Theme | null = null;
 const listeners = new Set<() => void>();
 
 function isTheme(value: string | null): value is Theme {
-  return THEMES.some((theme) => theme === value);
+  return (THEMES as readonly (string | null)[]).includes(value);
 }
 
 export function getTheme(): Theme {

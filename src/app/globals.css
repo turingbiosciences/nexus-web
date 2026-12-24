@@ -205,21 +205,9 @@
   --color-purple-700: #d8b4fe;
   --color-purple-800: #e9d5ff;
   --color-purple-900: #f3e8ff;
-}
 
-/* Tailwind borders default to the text color, which is near-white here and
-   would outline every bare `border`. */
-@layer base {
-  :root[data-theme='dark'] *,
-  :root[data-theme='dark'] ::before,
-  :root[data-theme='dark'] ::after {
-    border-color: var(--color-gray-200);
-  }
-}
-
-/* Recharts sets grid colors as SVG attributes, which CSS wins over, but sets text
-   fill as an inline style, which only !important can override. */
-:root[data-theme='dark'] {
+  /* Recharts sets grid colors as SVG attributes, which CSS wins over, but sets text
+     fill as an inline style, which only !important can override. */
   .recharts-cartesian-axis-tick-value,
   .recharts-label {
     fill: var(--color-gray-500) !important;
@@ -241,6 +229,16 @@
 
   .recharts-curve.recharts-tooltip-cursor {
     stroke: var(--color-gray-300);
+  }
+}
+
+/* Tailwind borders default to the text color, which is near-white here and
+   would outline every bare `border`. */
+@layer base {
+  :root[data-theme='dark'] *,
+  :root[data-theme='dark'] ::before,
+  :root[data-theme='dark'] ::after {
+    border-color: var(--color-gray-200);
   }
 }
 
