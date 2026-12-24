@@ -69,7 +69,7 @@ Pages are thin server components that render a `*-client.tsx` component.
 
 ```
 browser -> /api/turing/* (same origin, Logto session cookie)
-        -> proxy checks the session, attaches an M2M token
+        -> proxy checks the session, attaches an M2M token and X-Nexus-User
         -> TURING_API_INTERNAL_URL (not reachable from the internet)
 ```
 
@@ -77,6 +77,9 @@ Rules that keep this secure:
 
 - The access token never reaches the browser. Do not add a token to a React
   context, a response body or a query string.
+- The M2M token is the same for everyone, so the API learns who is asking from
+  `X-Nexus-User`. The proxy sets it from the session and must never pass on a
+  value sent by the browser.
 - Do not add `NEXT_PUBLIC_TURING_API` or any other public API address. It would
   be compiled into the client bundle and would need a wider CSP.
 - The proxy must check authentication before anything else, and must stream both
