@@ -234,6 +234,29 @@ describe('JobProgressCard', () => {
       expect(onDismiss).toHaveBeenCalledTimes(1);
     });
 
+    it.each([
+      ['failed', 1],
+      ['cancelled', 1],
+      ['completed', 0],
+      ['running', 0],
+    ] as const)('offers a re-run after a %s job: %i', (status, count) => {
+      const onRerun = jest.fn();
+      render(
+        <JobProgressCard
+          job={{ ...baseJob, status }}
+          isConnected={false}
+          isLoading={false}
+          error={null}
+          onRerun={onRerun}
+        />
+      );
+
+      const buttons = screen.queryAllByRole('button', { name: 'Re-run' });
+      expect(buttons).toHaveLength(count);
+      buttons.forEach((button) => fireEvent.click(button));
+      expect(onRerun).toHaveBeenCalledTimes(count);
+    });
+
     it('shows best model when provided', () => {
       const completedJob: Job = {
         ...baseJob,

@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { RunModelModal } from '../run-model-modal';
+import { RunPrefill } from '@/types/run';
 import {
   createSuccessQueryReturn,
   createLoadingQueryReturn,
@@ -252,13 +253,14 @@ describe('RunModelModal', () => {
       // Click confirm
       fireEvent.click(screen.getByRole('button', { name: /confirm/i }));
 
-      expect(mockOnConfirm).toHaveBeenCalledWith(
-        'ds-1',
-        'outcome',
-        ['id', 'timestamp'],
-        false,
-        true
-      );
+      expect(mockOnConfirm).toHaveBeenCalledWith({
+        datasetId: 'ds-1',
+        targetColumn: 'outcome',
+        excludeColumns: ['id', 'timestamp'],
+        excludeRows: [],
+        earlyStop: false,
+        enableParsimonious: true,
+      });
       expect(mockOnClose).toHaveBeenCalled();
     });
 
@@ -301,11 +303,7 @@ describe('RunModelModal', () => {
       fireEvent.click(screen.getByRole('button', { name: /confirm/i }));
 
       expect(mockOnConfirm).toHaveBeenCalledWith(
-        'ds-1',
-        'outcome',
-        [],
-        false,
-        false
+        expect.objectContaining({ enableParsimonious: false })
       );
     });
 
@@ -383,6 +381,95 @@ describe('RunModelModal', () => {
       expect(
         screen.getByLabelText('Exclude Columns (Optional)')
       ).not.toBeDisabled();
+    });
+  });
+
+  describe('Starting from an earlier run', () => {
+    const settings = {
+      fileId: 'ds-2',
+      filename: 'data2.csv',
+      targetColumn: 'outcome',
+      excludeColumns: ['id', 'site'],
+      excludeRows: [4],
+      earlyStop: true,
+      enableParsimonious: false,
+    };
+
+    function renderWith(
+      changes: Partial<RunPrefill['settings']> = {},
+      isRerun = true
+    ) {
+      render(
+        <RunModelModal
+          isOpen={true}
+          onClose={mockOnClose}
+          projectId="proj-1"
+          onConfirm={mockOnConfirm}
+          prefill={{
+            settings: { ...settings, ...changes },
+            isRerun,
+            source: 'From an earlier run.',
+          }}
+        />
+      );
+    }
+
+    it('repeats every setting of the run', () => {
+      renderWith();
+
+      expect(screen.getByText('From an earlier run.')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Start re-run' }));
+
+      expect(mockOnConfirm).toHaveBeenCalledWith({
+        datasetId: 'ds-2',
+        targetColumn: 'outcome',
+        excludeColumns: ['id', 'site'],
+        excludeRows: [4],
+        earlyStop: true,
+        enableParsimonious: false,
+      });
+    });
+
+    it('drops excluded rows when another dataset is chosen', () => {
+      renderWith();
+
+      fireEvent.change(screen.getByLabelText('Select Dataset'), {
+        target: { value: 'ds-1' },
+      });
+      fireEvent.click(screen.getByRole('button', { name: 'Start re-run' }));
+
+      expect(mockOnConfirm).toHaveBeenCalledWith(
+        expect.objectContaining({ datasetId: 'ds-1', excludeRows: [] })
+      );
+    });
+
+    it('asks for another dataset when the old one was deleted', () => {
+      renderWith({ fileId: 'gone', filename: null });
+
+      expect(screen.getByText(/has been deleted/)).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: 'Start re-run' })
+      ).toBeDisabled();
+    });
+
+    it('says when a run did not save all of its settings', () => {
+      renderWith({ earlyStop: null, enableParsimonious: null });
+
+      expect(screen.getByText(/check those two below/)).toBeInTheDocument();
+      expect(
+        screen.getByRole('checkbox', { name: /quick test/i })
+      ).not.toBeChecked();
+      expect(
+        screen.getByRole('checkbox', { name: /parsimonious re-run/i })
+      ).toBeChecked();
+    });
+
+    it('leaves the dataset to choose for a new run', () => {
+      renderWith({}, false);
+
+      expect(screen.getByLabelText('Select Dataset')).toHaveValue('');
+      expect(screen.getByLabelText('Target Column')).toHaveValue('outcome');
+      expect(screen.getByRole('button', { name: 'Confirm' })).toBeDisabled();
     });
   });
 });
