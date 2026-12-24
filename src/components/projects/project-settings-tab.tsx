@@ -52,7 +52,7 @@ export function ProjectSettingsTab({
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.message || 'Failed to update project');
+        throw new Error(errorData.message || 'Failed to update task');
       }
 
       const updatedProject = await response.json();
@@ -64,7 +64,7 @@ export function ProjectSettingsTab({
       });
 
       pushToast({
-        title: 'Project Updated',
+        title: 'Task Updated',
         description: 'Your changes have been saved successfully.',
         variant: 'default',
       });
@@ -87,11 +87,11 @@ export function ProjectSettingsTab({
 
   return (
     <div className="card">
-      <h3 className="card-title">Project Settings</h3>
+      <h3 className="card-title">Task Settings</h3>
       <div className="space-y-6">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
-            Project Name
+            Task Name
           </label>
           <input
             type="text"
@@ -123,8 +123,7 @@ export function ProjectSettingsTab({
             Danger Zone
           </h4>
           <p className="text-sm text-gray-600 mb-4">
-            Once you delete a project, there is no going back. Please be
-            certain.
+            Once you delete a task, there is no going back. Please be certain.
           </p>
           {!showDeleteConfirm ? (
             <Button
@@ -132,7 +131,7 @@ export function ProjectSettingsTab({
               onClick={() => setShowDeleteConfirm(true)}
               className="border-red-300 text-red-600 hover:bg-red-50"
             >
-              Delete This Project
+              Delete This Task
             </Button>
           ) : (
             <div className="bg-red-50 border border-red-200 rounded-lg p-4">
@@ -141,8 +140,8 @@ export function ProjectSettingsTab({
                 {project.name}&quot;?
               </p>
               <p className="text-sm text-red-700 mb-4">
-                This action cannot be undone. All datasets and project data will
-                be permanently deleted.
+                This action cannot be undone. All datasets and task data will be
+                permanently deleted.
               </p>
               <div className="flex gap-3">
                 <Button
@@ -157,7 +156,7 @@ export function ProjectSettingsTab({
                   disabled={isDeleting}
                   className="bg-danger hover:bg-danger-hover text-white"
                 >
-                  {isDeleting ? 'Deleting...' : 'Yes, Delete Project'}
+                  {isDeleting ? 'Deleting...' : 'Yes, Delete Task'}
                 </Button>
               </div>
             </div>

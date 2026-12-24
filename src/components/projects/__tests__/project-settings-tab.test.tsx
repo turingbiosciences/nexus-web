@@ -114,7 +114,7 @@ describe('ProjectSettingsTab', () => {
     );
 
     const nameInput = screen.getByDisplayValue('Test Project');
-    fireEvent.change(nameInput, { target: { value: 'New Project Name' } });
+    fireEvent.change(nameInput, { target: { value: 'New Task Name' } });
 
     const saveButton = screen.getByRole('button', { name: /save changes/i });
     expect(saveButton).not.toBeDisabled();
@@ -224,7 +224,7 @@ describe('ProjectSettingsTab', () => {
 
     await waitFor(() => {
       expect(mockPushToast).toHaveBeenCalledWith({
-        title: 'Project Updated',
+        title: 'Task Updated',
         description: 'Your changes have been saved successfully.',
         variant: 'default',
       });
@@ -305,7 +305,7 @@ describe('ProjectSettingsTab', () => {
     );
 
     expect(
-      screen.getByRole('button', { name: /delete this project/i })
+      screen.getByRole('button', { name: /delete this task/i })
     ).toBeInTheDocument();
   });
 
@@ -320,7 +320,7 @@ describe('ProjectSettingsTab', () => {
     );
 
     const deleteButton = screen.getByRole('button', {
-      name: /delete this project/i,
+      name: /delete this task/i,
     });
     fireEvent.click(deleteButton);
 
@@ -340,13 +340,13 @@ describe('ProjectSettingsTab', () => {
 
     // Click delete button
     const deleteButton = screen.getByRole('button', {
-      name: /delete this project/i,
+      name: /delete this task/i,
     });
     fireEvent.click(deleteButton);
 
     // Confirm deletion
     const confirmButton = screen.getByRole('button', {
-      name: /yes, delete project/i,
+      name: /yes, delete task/i,
     });
     fireEvent.click(confirmButton);
 
@@ -367,7 +367,7 @@ describe('ProjectSettingsTab', () => {
 
     // Click delete button
     const deleteButton = screen.getByRole('button', {
-      name: /delete this project/i,
+      name: /delete this task/i,
     });
     fireEvent.click(deleteButton);
 
@@ -394,7 +394,7 @@ describe('ProjectSettingsTab', () => {
 
     // Click delete button to show confirmation
     const deleteButton = screen.getByRole('button', {
-      name: /delete this project/i,
+      name: /delete this task/i,
     });
     fireEvent.click(deleteButton);
 

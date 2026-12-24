@@ -24,6 +24,7 @@ describe('ProjectOverviewTab', () => {
       loading: false,
       error: null,
       createProject: jest.fn(),
+      moveTasks: jest.fn(),
       updateProject: jest.fn(),
       deleteProject: jest.fn(),
       getProjectById: jest.fn(),

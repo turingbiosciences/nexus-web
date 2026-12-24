@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { useProjects } from '@/components/providers/projects-provider';
+import { getParentName } from '@/lib/project-tree';
 import { Button } from '@/components/ui/button';
 import { X } from 'lucide-react';
 
@@ -16,15 +17,23 @@ export function NewProjectDialog({
   onClose,
   onCreated,
 }: NewProjectDialogProps) {
-  const { createProject } = useProjects();
+  const { createProject, projects } = useProjects();
+  const ids = useId();
+  const [parent, setParent] = useState('');
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
+  const parentNames = useMemo(
+    () => [...new Set(projects.map(getParentName))].filter((n) => n !== null),
+    [projects]
+  );
+
   if (!open) return null;
 
   const reset = () => {
+    setParent('');
     setName('');
     setDescription('');
     setError(null);
@@ -34,17 +43,21 @@ export function NewProjectDialog({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) {
-      setError('Project name is required');
+      setError('Task name is required');
       return;
     }
     setSubmitting(true);
     try {
-      const project = await createProject({ name, description });
+      const project = await createProject({
+        name,
+        description,
+        parent: parent.trim() || undefined,
+      });
       onCreated?.(project.id);
       reset();
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create project');
+      setError(err instanceof Error ? err.message : 'Failed to create task');
       setSubmitting(false);
     }
   };
@@ -60,7 +73,7 @@ export function NewProjectDialog({
       />
       <div className="relative w-full max-w-lg card">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="card-title">New Project</h2>
+          <h2 className="card-title">New Task</h2>
           <Button
             variant="ghost"
             size="sm"
@@ -75,15 +88,42 @@ export function NewProjectDialog({
         </div>
         <form onSubmit={handleSubmit} className="space-y-6">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Project Name
+            <label
+              htmlFor={`${ids}-parent`}
+              className="block text-sm font-medium text-gray-700 mb-2"
+            >
+              Project (optional)
             </label>
             <input
+              id={`${ids}-parent`}
+              type="text"
+              list={`${ids}-parents`}
+              value={parent}
+              onChange={(e) => setParent(e.target.value)}
+              maxLength={255}
+              className="w-full px-3 py-2 border border-gray-300 bg-surface text-gray-900 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-transparent"
+              placeholder="Choose a project or type a new name"
+            />
+            <datalist id={`${ids}-parents`}>
+              {parentNames.map((parentName) => (
+                <option key={parentName} value={parentName} />
+              ))}
+            </datalist>
+          </div>
+          <div>
+            <label
+              htmlFor={`${ids}-name`}
+              className="block text-sm font-medium text-gray-700 mb-2"
+            >
+              Task name
+            </label>
+            <input
+              id={`${ids}-name`}
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-transparent"
-              placeholder="e.g. Metabolomics Study"
+              placeholder="e.g. Filtered dataset, XGBoost"
               autoFocus
               required
             />
@@ -97,7 +137,7 @@ export function NewProjectDialog({
               onChange={(e) => setDescription(e.target.value)}
               rows={4}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-transparent"
-              placeholder="Brief description of the project goals"
+              placeholder="What this task is testing"
             />
           </div>
           {error && (
@@ -117,7 +157,7 @@ export function NewProjectDialog({
               Cancel
             </Button>
             <Button type="submit" disabled={submitting}>
-              {submitting ? 'Creating...' : 'Create Project'}
+              {submitting ? 'Creating...' : 'Create Task'}
             </Button>
           </div>
         </form>
