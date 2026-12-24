@@ -65,17 +65,15 @@ jobs:
 
   # Sends the code and the coverage from the test job to SonarCloud.
   #
-  # Runs only when the repository variable SONAR_SCAN_ENABLED is "true".
-  # SonarCloud rejects this scan while its own Automatic Analysis is on, so turn
-  # that off first (project > Administration > Analysis Method). An organization
-  # admin must also have enabled secretless analysis for GitHub Actions.
+  # Needs two SonarCloud settings: Automatic Analysis off for the project
+  # (Administration > Analysis Method), and secretless analysis for GitHub
+  # Actions on for the organization. The scan fails without either.
   #
   # A separate job so that dependency and test code never runs where the
   # SonarCloud token is available.
   sonar:
     # GitHub gives no OIDC token to pull requests from forks or Dependabot.
     if: >-
-      vars.SONAR_SCAN_ENABLED == 'true' &&
       github.actor != 'dependabot[bot]' &&
       (github.event_name == 'push' ||
       github.event.pull_request.head.repo.full_name == github.repository)
