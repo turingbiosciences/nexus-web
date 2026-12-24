@@ -62,12 +62,12 @@ export function ProjectHeaderCard({
               id={tooltipId}
               role="tooltip"
               aria-hidden={!isTooltipVisible}
-              className={`absolute left-0 top-full mt-2 w-80 bg-gray-900 text-white text-sm rounded-lg p-3 shadow-lg transition-all duration-200 z-10 ${
+              className={`absolute left-0 top-full mt-2 w-80 bg-inverse text-white text-sm rounded-lg p-3 shadow-lg transition-all duration-200 z-10 ${
                 isTooltipVisible ? 'opacity-100 visible' : 'opacity-0 invisible'
               }`}
             >
               {project.description}
-              <div className="absolute -top-1 left-4 w-2 h-2 bg-gray-900 transform rotate-45"></div>
+              <div className="absolute -top-1 left-4 w-2 h-2 bg-inverse transform rotate-45"></div>
             </div>
           </div>
 
@@ -113,7 +113,7 @@ export function ProjectHeaderCard({
         <Button
           onClick={onRun}
           disabled={isRunning || !project.datasetCount}
-          className="bg-brand-600 hover:bg-brand-700 text-white"
+          className="bg-primary hover:bg-primary-hover text-white"
         >
           <Play className="h-4 w-4 mr-2" />
           {isRunning ? 'Running...' : 'Run'}

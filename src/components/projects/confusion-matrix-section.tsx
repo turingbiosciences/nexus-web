@@ -33,9 +33,10 @@ function cellBackground(hex: string, intensity: number): string {
   const r = parseInt(hex.slice(1, 3), 16);
   const g = parseInt(hex.slice(3, 5), 16);
   const b = parseInt(hex.slice(5, 7), 16);
-  // Cap the alpha short of 1 so dark text stays readable on the strongest cell.
-  const alpha = Math.max(0, Math.min(0.85, intensity * 0.85));
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  // The cap keeps the cell text readable on the strongest cell. It is lower in
+  // the dark theme, where the text is light; see --heatmap-max-alpha.
+  const strength = Math.max(0, Math.min(1, intensity));
+  return `rgba(${r}, ${g}, ${b}, calc(${strength} * var(--heatmap-max-alpha)))`;
 }
 
 function formatRate(value: number): string {
@@ -118,7 +119,7 @@ function ConfusionTable({
                   return (
                     <td
                       key={colName}
-                      className="border border-white p-1.5 text-center font-mono tabular-nums text-gray-900 min-w-16"
+                      className="border border-surface p-1.5 text-center font-mono tabular-nums text-gray-900 min-w-16"
                       style={{
                         backgroundColor: cellBackground(color, intensity),
                       }}
@@ -194,13 +195,13 @@ export function ConfusionMatrixSection({
   if (modelsWithConfusion.length === 0) return null;
 
   return (
-    <div className="border rounded-lg p-4 bg-white space-y-4">
+    <div className="border rounded-lg p-4 bg-surface space-y-4">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-2">
           <h4 className="font-semibold text-gray-900 mb-0">Confusion Matrix</h4>
           <div className="group relative">
             <Info className="h-4 w-4 text-gray-400 cursor-help hover:text-gray-600 transition-colors" />
-            <div className="absolute left-0 bottom-full mb-2 hidden group-hover:block w-80 p-3 bg-gray-900 text-white text-xs rounded-lg shadow-xl z-50">
+            <div className="absolute left-0 bottom-full mb-2 hidden group-hover:block w-80 p-3 bg-inverse text-white text-xs rounded-lg shadow-xl z-50">
               <p className="font-bold mb-1">
                 Rows are truth, columns are predictions
               </p>
@@ -216,7 +217,7 @@ export function ConfusionMatrixSection({
                 that predicts the majority class for everything can still score
                 high accuracy, and only per-class recall exposes it.
               </p>
-              <div className="absolute left-1.5 -bottom-1 border-4 border-transparent border-t-gray-900" />
+              <div className="absolute left-1.5 -bottom-1 border-4 border-transparent border-t-inverse" />
             </div>
           </div>
         </div>
@@ -234,8 +235,8 @@ export function ConfusionMatrixSection({
               aria-pressed={view === mode}
               className={`px-2.5 py-1 text-xs transition-colors ${
                 view === mode
-                  ? 'bg-gray-900 text-white'
-                  : 'bg-white text-gray-600 hover:bg-gray-50'
+                  ? 'bg-inverse text-white'
+                  : 'bg-surface text-gray-600 hover:bg-gray-50'
               }`}
             >
               {mode === 'rates' ? 'Row %' : 'Counts'}

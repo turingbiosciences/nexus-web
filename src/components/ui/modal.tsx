@@ -71,7 +71,7 @@ export function Modal({
       <div
         ref={modalRef}
         className={cn(
-          'bg-white rounded-lg shadow-xl max-w-md w-full mx-4 max-h-[90vh] overflow-y-auto',
+          'bg-surface rounded-lg shadow-xl max-w-md w-full mx-4 max-h-[90vh] overflow-y-auto',
           className
         )}
       >

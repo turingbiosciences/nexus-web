@@ -123,7 +123,7 @@ function ActivityLog({ entries }: { entries: JobActivityEntry[] }) {
       role="log"
       aria-live="polite"
       aria-label="Training activity"
-      className="overflow-y-auto rounded-md border border-gray-200 bg-white px-2 py-1 font-mono text-[11px] leading-[18px]"
+      className="overflow-y-auto rounded-md border border-gray-200 bg-surface px-2 py-1 font-mono text-[11px] leading-[18px]"
       style={{ maxHeight: ACTIVITY_VISIBLE_LINES * ACTIVITY_LINE_HEIGHT + 8 }}
     >
       {entries.map((entry) => (

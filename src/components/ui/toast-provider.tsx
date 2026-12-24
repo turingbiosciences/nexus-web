@@ -78,7 +78,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={t.id}
             className={cn(
-              'pointer-events-auto w-full max-w-sm rounded-md border px-4 py-3 shadow-sm bg-white text-sm flex flex-col gap-1 animate-in fade-in slide-in-from-bottom-2',
+              'pointer-events-auto w-full max-w-sm rounded-md border px-4 py-3 shadow-sm bg-surface text-sm flex flex-col gap-1 animate-in fade-in slide-in-from-bottom-2',
               t.variant === 'destructive' &&
                 'border-red-300 bg-red-50 text-red-800'
             )}

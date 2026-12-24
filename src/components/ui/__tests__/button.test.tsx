@@ -22,7 +22,7 @@ describe('Button', () => {
     const button = screen.getByRole('button', { name: /outline/i });
     expect(button).toHaveClass('border');
     expect(button).toHaveClass('border-gray-300');
-    // Must set its own text color: inherited text was unreadable on bg-white.
+    // Must set its own text color: inherited text was unreadable on its background.
     expect(button).toHaveClass('text-brand-900');
   });
 
@@ -53,7 +53,7 @@ describe('Button', () => {
   it('renders with link variant', () => {
     render(<Button variant="link">Link</Button>);
     const button = screen.getByRole('button', { name: /link/i });
-    expect(button).toHaveClass('text-primary');
+    expect(button).toHaveClass('text-brand-600');
     expect(button).toHaveClass('underline-offset-4');
   });
 

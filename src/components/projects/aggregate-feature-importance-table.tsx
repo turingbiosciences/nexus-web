@@ -25,7 +25,7 @@ export function AggregateFeatureImportanceTable({
 
   if (!top_features || top_features.length === 0) {
     return (
-      <div className="border rounded-lg p-4 bg-white">
+      <div className="border rounded-lg p-4 bg-surface">
         <h4 className="font-semibold text-gray-900 mb-2">
           Aggregate Feature Importance
         </h4>
@@ -37,7 +37,7 @@ export function AggregateFeatureImportanceTable({
   }
 
   return (
-    <div className="border rounded-lg px-4 py-2 bg-white">
+    <div className="border rounded-lg px-4 py-2 bg-surface">
       <div className="mb-2">
         <h4 className="font-semibold text-gray-900">
           Aggregate Feature Importance

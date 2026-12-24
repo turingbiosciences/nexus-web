@@ -127,10 +127,17 @@ no `.env.example`. `src/lib/env.ts` lists what is required.
 - Brand colors start in `src/lib/brand.ts`. `globals.css` repeats the values, so
   change both together. Charts take their colors from `src/lib/chart-config.ts`.
 - Use the `brand-*` scale for brand color, not Tailwind's `blue-*`. `brand-600` is
-  the teal used for actions; `brand-900` is the ink used for text.
-- The app is light-only. Components hardcode light surfaces such as `bg-white`,
-  so do not add `prefers-color-scheme: dark` overrides for text or background
-  tokens. Any component that sets its own background should set its text color too.
+  the teal used for links and accents; `brand-900` is the ink used for text.
+- The app has light and dark themes. `src/lib/theme.ts` sets `data-theme` on
+  `<html>`, and the header switch offers light, dark or the system setting. The
+  gray, brand, red, green, yellow, amber and purple scales switch values by
+  themselves, so classes like `bg-red-50 text-red-800` need no `dark:` variant.
+  Another color scale needs dark values in `globals.css` first.
+- Use `bg-surface` for cards and panels, not `bg-white`. Under white text, use
+  `bg-primary`, `bg-danger` or `bg-inverse`, not a scale step such as
+  `bg-brand-600`, which turns light in the dark theme.
+- Charts get their palette from `useChartColors()`. Any component that sets its
+  own background should set its text color too. Check new UI in both themes.
 - Use `Button` from `src/components/ui/button.tsx` and its variants, and merge
   classes with `cn()`.
 

@@ -85,7 +85,7 @@ export function DatasetsSection({
         {remoteLoading && (
           <ul className="divide-y divide-gray-200 border rounded-lg overflow-hidden">
             {Array.from({ length: 3 }).map((_, i) => (
-              <li key={i} className="px-4 py-3 bg-white">
+              <li key={i} className="px-4 py-3 bg-surface">
                 <Skeleton width="33%" height="0.75rem" className="mb-2" />
                 <Skeleton width="25%" height="0.5rem" />
               </li>
@@ -97,7 +97,7 @@ export function DatasetsSection({
             {combined.map((d) => (
               <li
                 key={d.id}
-                className={`flex items-center justify-between px-4 py-3 text-sm bg-white hover:bg-gray-50 ${
+                className={`flex items-center justify-between px-4 py-3 text-sm bg-surface hover:bg-gray-50 ${
                   d.id?.startsWith('optimistic-') ? 'opacity-70 italic' : ''
                 }`}
               >

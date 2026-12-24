@@ -101,29 +101,29 @@ export function DebugPanel() {
 
   return (
     <div
-      className="fixed bottom-0 left-0 right-0 bg-gray-900 text-white border-t border-gray-700 z-50 flex flex-col"
+      className="fixed bottom-0 left-0 right-0 bg-zinc-900 text-white border-t border-zinc-700 z-50 flex flex-col"
       style={{ height: isMinimized ? 'auto' : `${height}px` }}
     >
       {/* Resize Handle */}
       {!isMinimized && (
         <div
-          className="h-1 bg-gray-700 hover:bg-brand-500 cursor-ns-resize active:bg-brand-600 transition-colors"
+          className="h-1 bg-zinc-700 hover:bg-brand-500 cursor-ns-resize active:bg-brand-600 transition-colors"
           onMouseDown={() => setIsResizing(true)}
         />
       )}
 
       {/* Header */}
-      <div className="flex-shrink-0 flex items-center justify-between p-2 border-b border-gray-700">
+      <div className="flex-shrink-0 flex items-center justify-between p-2 border-b border-zinc-700">
         <h3 className="text-lg font-semibold text-yellow-400">
           🐛 Debug Panel
         </h3>
         <div className="flex items-center gap-3">
-          <div className="text-sm text-gray-300">
+          <div className="text-sm text-zinc-300">
             TBIO_DEBUG: {isDebugMode ? 'ENABLED' : 'DISABLED'}
           </div>
           <button
             onClick={() => setIsMinimized(!isMinimized)}
-            className="px-3 py-1 text-xs bg-gray-700 hover:bg-gray-600 rounded transition-colors"
+            className="px-3 py-1 text-xs bg-zinc-700 hover:bg-zinc-600 rounded transition-colors"
           >
             {isMinimized ? 'Expand ▲' : 'Minimize ▼'}
           </button>
@@ -136,7 +136,7 @@ export function DebugPanel() {
           <div className="max-w-7xl mx-auto">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Authentication Status */}
-              <div className="bg-gray-800 rounded-lg p-3">
+              <div className="bg-zinc-800 rounded-lg p-3">
                 <h4 className="text-sm font-medium text-brand-400 mb-2">
                   Authentication Status
                 </h4>
@@ -155,7 +155,7 @@ export function DebugPanel() {
                     <span>Loading:</span>
                     <span
                       className={
-                        isLoading ? 'text-yellow-400' : 'text-gray-400'
+                        isLoading ? 'text-yellow-400' : 'text-zinc-400'
                       }
                     >
                       {isLoading ? 'YES' : 'NO'}
@@ -176,7 +176,7 @@ export function DebugPanel() {
               </div>
 
               {/* User Data */}
-              <div className="bg-gray-800 rounded-lg p-3">
+              <div className="bg-zinc-800 rounded-lg p-3">
                 <h4 className="text-sm font-medium text-green-400 mb-2">
                   User Data
                 </h4>
@@ -186,7 +186,7 @@ export function DebugPanel() {
                       <div className="flex justify-between">
                         <span>ID:</span>
                         <span
-                          className="text-gray-300 font-mono truncate"
+                          className="text-zinc-300 font-mono truncate"
                           title={userData.id}
                         >
                           {userData.id}
@@ -196,7 +196,7 @@ export function DebugPanel() {
                     {userData.username && (
                       <div className="flex justify-between">
                         <span>Username:</span>
-                        <span className="text-gray-300">
+                        <span className="text-zinc-300">
                           {userData.username}
                         </span>
                       </div>
@@ -204,7 +204,7 @@ export function DebugPanel() {
                     {userData.primaryEmail && (
                       <div className="flex justify-between">
                         <span>Email:</span>
-                        <span className="text-gray-300">
+                        <span className="text-zinc-300">
                           {userData.primaryEmail}
                         </span>
                       </div>
@@ -212,7 +212,7 @@ export function DebugPanel() {
                     {userData.name && (
                       <div className="flex justify-between">
                         <span>Name:</span>
-                        <span className="text-gray-300">{userData.name}</span>
+                        <span className="text-zinc-300">{userData.name}</span>
                       </div>
                     )}
                     {userData.emailVerified !== undefined && (
@@ -231,7 +231,7 @@ export function DebugPanel() {
                     )}
                   </div>
                 ) : (
-                  <div className="text-gray-400 text-xs">
+                  <div className="text-zinc-400 text-xs">
                     No user data available
                   </div>
                 )}
@@ -240,30 +240,30 @@ export function DebugPanel() {
 
             {/* Full User Data JSON */}
             {userData && (
-              <div className="mt-4 bg-gray-800 rounded-lg p-3">
+              <div className="mt-4 bg-zinc-800 rounded-lg p-3">
                 <h4 className="text-sm font-medium text-purple-400 mb-2">
                   Complete User Data (JSON)
                 </h4>
-                <pre className="text-xs text-gray-300 overflow-x-auto whitespace-pre-wrap">
+                <pre className="text-xs text-zinc-300 overflow-x-auto whitespace-pre-wrap">
                   {JSON.stringify(userData, null, 2)}
                 </pre>
               </div>
             )}
 
             {/* Environment Info */}
-            <div className="mt-4 bg-gray-800 rounded-lg p-3">
+            <div className="mt-4 bg-zinc-800 rounded-lg p-3">
               <h4 className="text-sm font-medium text-orange-400 mb-2">
                 Environment Info
               </h4>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs">
                 <div className="flex justify-between">
                   <span>Environment:</span>
-                  <span className="text-gray-300">{process.env.NODE_ENV}</span>
+                  <span className="text-zinc-300">{process.env.NODE_ENV}</span>
                 </div>
                 <div className="flex justify-between">
                   <span>Logto Endpoint:</span>
                   <span
-                    className="text-gray-300 font-mono truncate"
+                    className="text-zinc-300 font-mono truncate"
                     title={process.env.NEXT_PUBLIC_LOGTO_ENDPOINT}
                   >
                     {process.env.NEXT_PUBLIC_LOGTO_ENDPOINT}
@@ -272,7 +272,7 @@ export function DebugPanel() {
                 <div className="flex justify-between">
                   <span>Logto App ID:</span>
                   <span
-                    className="text-gray-300 font-mono truncate"
+                    className="text-zinc-300 font-mono truncate"
                     title={process.env.NEXT_PUBLIC_LOGTO_APP_ID}
                   >
                     {process.env.NEXT_PUBLIC_LOGTO_APP_ID}

@@ -286,7 +286,7 @@ export function ResultsSection({ projectId }: ResultsSectionProps) {
                 return (
                   <li
                     key={resultKey}
-                    className="border rounded-lg overflow-hidden bg-white"
+                    className="border rounded-lg overflow-hidden bg-surface"
                   >
                     {/* Header - Always Visible */}
                     <div

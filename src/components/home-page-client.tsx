@@ -56,7 +56,7 @@ function StatBlock({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+    <div className="bg-surface rounded-lg shadow-sm border border-gray-200 p-4">
       <div className="flex items-center gap-3 mb-2">
         <div className="p-2 bg-brand-50 rounded-lg">
           <Icon className="h-5 w-5 text-brand-600" />
@@ -277,7 +277,7 @@ export function HomePageClient() {
               <div className="flex-1 grid grid-cols-1 lg:grid-cols-4 gap-6 min-h-0">
                 {/* Column 1: Runs List (wider) */}
                 <div className="lg:col-span-3 flex flex-col min-h-0">
-                  <div className="bg-white rounded-lg shadow-sm border border-gray-200 flex-1 flex flex-col overflow-hidden">
+                  <div className="bg-surface rounded-lg shadow-sm border border-gray-200 flex-1 flex flex-col overflow-hidden">
                     <div className="p-4 border-b border-gray-200">
                       <h2 className="text-lg font-semibold text-gray-900">
                         Recent ML Runs
@@ -395,7 +395,7 @@ export function HomePageClient() {
 
                 {/* Column 2: Projects List (narrower) */}
                 <div className="lg:col-span-1 flex flex-col min-h-0">
-                  <div className="bg-white rounded-lg shadow-sm border border-gray-200 flex-1 flex flex-col overflow-hidden">
+                  <div className="bg-surface rounded-lg shadow-sm border border-gray-200 flex-1 flex flex-col overflow-hidden">
                     <div className="p-4 border-b border-gray-200">
                       <div className="flex items-center justify-between mb-2">
                         <h2 className="text-lg font-semibold text-gray-900">

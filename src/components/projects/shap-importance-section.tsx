@@ -92,14 +92,14 @@ export function ShapImportanceSection({
   if (modelsWithShap.length === 0) return null;
 
   return (
-    <div className="border rounded-lg p-4 bg-white space-y-4">
+    <div className="border rounded-lg p-4 bg-surface space-y-4">
       <div className="flex items-center gap-2">
         <h4 className="font-semibold text-gray-900 mb-0">
           TreeSHAP Feature Importance
         </h4>
         <div className="group relative">
           <Info className="h-4 w-4 text-gray-400 cursor-help hover:text-gray-600 transition-colors" />
-          <div className="absolute left-0 bottom-full mb-2 hidden group-hover:block w-80 p-3 bg-gray-900 text-white text-xs rounded-lg shadow-xl z-50">
+          <div className="absolute left-0 bottom-full mb-2 hidden group-hover:block w-80 p-3 bg-inverse text-white text-xs rounded-lg shadow-xl z-50">
             <p className="font-bold mb-1">Mean |SHAP| values</p>
             <p className="opacity-90 leading-relaxed">
               TreeSHAP computes exact Shapley values for tree-based models. Each
@@ -107,7 +107,7 @@ export function ShapImportanceSection({
               model-agnostic measure of how much each feature moves the
               prediction from the baseline. Higher = more influential.
             </p>
-            <div className="absolute left-1.5 -bottom-1 border-4 border-transparent border-t-gray-900" />
+            <div className="absolute left-1.5 -bottom-1 border-4 border-transparent border-t-inverse" />
           </div>
         </div>
       </div>

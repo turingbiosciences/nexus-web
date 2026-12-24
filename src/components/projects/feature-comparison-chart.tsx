@@ -12,11 +12,11 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import {
-  CHART_COLORS,
   TOOLTIP_STYLE,
   formatTooltipValue,
   getChartColor,
 } from '@/lib/chart-config';
+import { useChartColors } from '@/hooks/use-theme';
 import { Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -29,6 +29,8 @@ export function FeatureComparisonChart({ data }: FeatureComparisonChartProps) {
   // We take the top 20 features from each model and combine them
   // This avoids plotting 1000+ points which is unreadable
   const TOP_N_PER_MODEL = 20;
+
+  const chartColors = useChartColors();
 
   // Memoize the expensive data transformation logic to prevent recalculation on every render
   const { chartData, modelNames } = useMemo(() => {
@@ -141,7 +143,7 @@ export function FeatureComparisonChart({ data }: FeatureComparisonChartProps) {
 
   if (chartData.length === 0 || modelNames.length === 0) {
     return (
-      <div className="border rounded-lg p-4 bg-white">
+      <div className="border rounded-lg p-4 bg-surface">
         <h4 className="font-semibold text-gray-900 mb-2">Feature Comparison</h4>
         <p className="text-sm text-gray-500">
           No feature comparison data available
@@ -151,7 +153,7 @@ export function FeatureComparisonChart({ data }: FeatureComparisonChartProps) {
   }
 
   return (
-    <div className="border rounded-lg p-4 bg-white">
+    <div className="border rounded-lg p-4 bg-surface">
       <div className="flex items-center justify-between mb-2">
         <h4 className="font-semibold text-gray-900">
           Feature Comparison Across Models
@@ -195,7 +197,7 @@ export function FeatureComparisonChart({ data }: FeatureComparisonChartProps) {
               key={modelName}
               type="monotone"
               dataKey={modelName}
-              stroke={getChartColor(CHART_COLORS.multiModel, index)}
+              stroke={getChartColor(chartColors.multiModel, index)}
               strokeWidth={2}
               dot={{ r: 4 }}
               activeDot={{ r: 6 }}
@@ -225,7 +227,7 @@ export function FeatureComparisonChart({ data }: FeatureComparisonChartProps) {
             {chartData.map((row, idx) => (
               <tr
                 key={row.name as string}
-                className={idx % 2 === 0 ? 'bg-white' : 'bg-gray-50/50'}
+                className={idx % 2 === 0 ? 'bg-surface' : 'bg-gray-50/50'}
               >
                 <td className="py-1.5 px-3 font-medium text-gray-900 border-b border-gray-100">
                   {row.name as string}

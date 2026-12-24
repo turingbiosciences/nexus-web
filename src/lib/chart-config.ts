@@ -6,7 +6,7 @@
  * charts match the rest of the app and the marketing site.
  */
 
-import { BRAND, BRAND_SCALE } from '@/lib/brand';
+import { BRAND, BRAND_SCALE, BRAND_SCALE_DARK } from '@/lib/brand';
 
 /**
  * Color palettes for various chart types
@@ -60,6 +60,47 @@ export const CHART_COLORS = {
 } as const;
 
 /**
+ * The same palettes for the dark theme. Ink, umber and slate disappear against a
+ * dark card, so the multi-model palette swaps in lighter colours.
+ */
+export const CHART_COLORS_DARK = {
+  brandGradient: [
+    BRAND_SCALE_DARK[900],
+    BRAND_SCALE_DARK[800],
+    BRAND_SCALE_DARK[700],
+    BRAND_SCALE_DARK[600],
+    BRAND_SCALE_DARK[500],
+    BRAND_SCALE_DARK[400],
+    BRAND_SCALE_DARK[300],
+    BRAND_SCALE_DARK[200],
+    BRAND_SCALE_DARK[100],
+    BRAND_SCALE_DARK[50],
+  ],
+  brandGradientReverse: [
+    BRAND_SCALE_DARK[50],
+    BRAND_SCALE_DARK[100],
+    BRAND_SCALE_DARK[200],
+    BRAND_SCALE_DARK[300],
+    BRAND_SCALE_DARK[400],
+    BRAND_SCALE_DARK[500],
+    BRAND_SCALE_DARK[600],
+    BRAND_SCALE_DARK[700],
+    BRAND_SCALE_DARK[800],
+    BRAND_SCALE_DARK[900],
+  ],
+  multiModel: [
+    BRAND_SCALE_DARK[900],
+    BRAND_SCALE_DARK[500],
+    BRAND.amber,
+    BRAND_SCALE_DARK[700],
+    '#D08A45',
+    '#8FA3AE',
+    BRAND_SCALE_DARK[400],
+    BRAND.mist,
+  ],
+} as const;
+
+/**
  * Get a color from a palette by index (cycles through colors if index exceeds palette length)
  */
 export function getChartColor(
@@ -73,8 +114,8 @@ export function getChartColor(
  * Standard tooltip styling for Recharts
  */
 export const TOOLTIP_STYLE = {
-  backgroundColor: '#fff',
-  border: '1px solid #e5e7eb',
+  backgroundColor: 'var(--surface)',
+  border: '1px solid var(--color-gray-200)',
   borderRadius: '0.375rem',
 } as const;
 
@@ -82,7 +123,7 @@ export const TOOLTIP_STYLE = {
  * Standard tooltip label styling (for dark text)
  */
 export const TOOLTIP_LABEL_STYLE = {
-  color: '#374151',
+  color: 'var(--color-gray-700)',
 } as const;
 
 /**
