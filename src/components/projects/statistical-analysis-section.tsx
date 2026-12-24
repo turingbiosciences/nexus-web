@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useId } from 'react';
+import { resultFileUrl } from '@/lib/api/result-files';
 
 export interface CartCutoff {
   feature: string;
@@ -18,6 +19,7 @@ export interface StatisticalAnalysisData {
 }
 
 interface StatisticalAnalysisSectionProps {
+  projectId: string;
   data: StatisticalAnalysisData | null | undefined;
 }
 
@@ -147,6 +149,7 @@ function FeaturePanel({
 }
 
 export function StatisticalAnalysisSection({
+  projectId,
   data,
 }: StatisticalAnalysisSectionProps) {
   if (!data) return null;
@@ -177,7 +180,10 @@ export function StatisticalAnalysisSection({
             key={feature}
             feature={feature}
             cutoff={data.cart_cutoffs?.[feature]}
-            analysisUrl={data.analysis_urls?.[feature]}
+            analysisUrl={resultFileUrl(
+              projectId,
+              data.analysis_urls?.[feature]
+            )}
           />
         ))}
       </div>

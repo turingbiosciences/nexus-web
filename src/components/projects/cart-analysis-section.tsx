@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { authFetch } from '@/lib/auth-fetch';
 
 const REMARK_PLUGINS = [remarkGfm];
 
@@ -30,7 +31,7 @@ export function CARTAnalysisSection({
     setReportText(null);
     setReportError(false);
 
-    fetch(analysisReportUrl)
+    authFetch(analysisReportUrl)
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return r.text();

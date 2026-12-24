@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { ResultsSection } from '../results-section';
 import { useAuthState } from '@/components/providers/auth-state-provider';
 import { useResults } from '@/lib/queries/results';
@@ -371,5 +371,50 @@ describe('ResultsSection', () => {
     const svg = container.querySelector('svg');
     expect(svg).toBeInTheDocument();
     expect(svg).toHaveClass('h-12', 'w-12');
+  });
+
+  it('never loads result files straight from storage, where they are private', async () => {
+    const stored = 'https://nyc3.digitaloceanspaces.com/b/projects/p1';
+    const fetchMock = jest
+      .fn()
+      .mockResolvedValue({ ok: true, status: 200, text: async () => 'Report' });
+    global.fetch = fetchMock;
+    mockUseResults.mockReturnValue(
+      makeResultsReturn([
+        {
+          id: 'r3',
+          name: 'Result with files',
+          createdAt: new Date(),
+          data: {
+            all_model_configs: { xgboost: { metrics: { roc_auc: 0.75 } } },
+            graph_svg_url: `${stored}/j1_cart.svg`,
+            analysis_report_url: `${stored}/j1_analysis.md`,
+            statistical_analysis: {
+              cart_cutoffs: {},
+              analysis_urls: { GENE1: `${stored}/j1_GENE1_analysis.png` },
+            },
+          },
+        },
+      ])
+    );
+
+    const { container } = render(<ResultsSection projectId="p1" />);
+    fireEvent.click(await screen.findByRole('button', { name: 'GENE1' }));
+
+    const files = '/api/turing/projects/p1/result-files';
+    expect(screen.getByAltText('CART surrogate decision tree')).toHaveAttribute(
+      'src',
+      `${files}/j1_cart.svg`
+    );
+    expect(
+      screen.getByAltText('Distribution and CI analysis for GENE1')
+    ).toHaveAttribute('src', `${files}/j1_GENE1_analysis.png`);
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(
+        `${files}/j1_analysis.md`,
+        expect.objectContaining({ credentials: 'include' })
+      )
+    );
+    expect(container.innerHTML).not.toContain('digitaloceanspaces');
   });
 });
