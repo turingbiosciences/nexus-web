@@ -46,6 +46,8 @@
 
 @theme inline {
   /* Map design tokens to Tailwind theme */
+  /* Cards and panels */
+  --color-surface: #ffffff;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 

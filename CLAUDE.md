@@ -65,6 +65,12 @@ Testing Library. Import from `src/` with the `@/` alias.
 
 Pages are thin server components that render a `*-client.tsx` component.
 
+What the API calls a project, the app shows as a **task**. Tasks are filed under a
+parent **project**, which is only a name in each task's `project_metadata`
+(`src/lib/project-tree.ts`). It has no access rules of its own: users see a parent
+only through tasks the API lets them see. Do not call it a "group", which means a
+security group in the API.
+
 ## How API access works
 
 ```

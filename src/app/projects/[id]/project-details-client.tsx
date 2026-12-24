@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useCallback, useEffect } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
@@ -24,6 +25,7 @@ import { useResults } from '@/lib/queries/results';
 import { useJobStatus } from '@/hooks/use-job-status';
 import { getApiBaseUrl } from '@/lib/api/get-api-base';
 import { Job } from '@/types/job';
+import { getParentName } from '@/lib/project-tree';
 import { IS_MOCK } from '@/config/flags';
 import { useActiveJobPersistence } from '@/hooks/use-active-job-persistence';
 
@@ -54,6 +56,7 @@ export function ProjectDetailsClient({ projectId }: ProjectDetailsClientProps) {
     projects,
   } = useProjects();
   const project = getProjectById(projectId);
+  const parentName = project ? getParentName(project) : null;
 
   // Fetch results to get the latest result date (first item of the first page)
   const resultsQuery = useResults(projectId);
@@ -144,7 +147,7 @@ export function ProjectDetailsClient({ projectId }: ProjectDetailsClientProps) {
       router.push('/');
     } catch (err) {
       alert(
-        `Failed to delete project: ${
+        `Failed to delete task: ${
           err instanceof Error ? err.message : 'Unknown error'
         }`
       );
@@ -255,10 +258,10 @@ export function ProjectDetailsClient({ projectId }: ProjectDetailsClientProps) {
         <main className="container-page py-8">
           <div className="card text-center py-12">
             <h2 className="text-2xl font-bold text-gray-900 mb-2">
-              Project Not Found
+              Task Not Found
             </h2>
             <p className="text-gray-600 mb-6">
-              The project you&apos;re looking for doesn&apos;t exist or has been
+              The task you&apos;re looking for doesn&apos;t exist or has been
               removed.
             </p>
             <Button onClick={() => router.push('/')}>
@@ -277,11 +280,27 @@ export function ProjectDetailsClient({ projectId }: ProjectDetailsClientProps) {
       <Header />
 
       <main className="container-page py-8 space-y-6">
-        {/* Back Button */}
-        <Button variant="outline" onClick={() => router.push('/')}>
-          <ArrowLeft className="h-4 w-4 mr-2" />
-          Back to Projects
-        </Button>
+        <nav
+          aria-label="Breadcrumb"
+          className="flex flex-wrap items-center gap-2 text-sm text-gray-600"
+        >
+          <Link href="/projects" className="text-brand-600 hover:underline">
+            Projects
+          </Link>
+          {parentName && (
+            <>
+              <span aria-hidden="true">/</span>
+              <Link
+                href={`/projects?project=${encodeURIComponent(parentName)}`}
+                className="text-brand-600 hover:underline"
+              >
+                {parentName}
+              </Link>
+            </>
+          )}
+          <span aria-hidden="true">/</span>
+          <span className="text-gray-900">{project.name}</span>
+        </nav>
 
         {/* Project Header */}
         <ProjectHeaderCard

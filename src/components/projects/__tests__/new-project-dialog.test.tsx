@@ -59,12 +59,12 @@ describe('NewProjectDialog', () => {
       />
     );
 
-    expect(screen.getByText('New Project')).toBeInTheDocument();
+    expect(screen.getByText('New Task')).toBeInTheDocument();
     expect(
-      screen.getByPlaceholderText('e.g. Metabolomics Study')
+      screen.getByPlaceholderText('e.g. Filtered dataset, XGBoost')
     ).toBeInTheDocument();
     expect(
-      screen.getByPlaceholderText('Brief description of the project goals')
+      screen.getByPlaceholderText('What this task is testing')
     ).toBeInTheDocument();
   });
 
@@ -118,11 +118,13 @@ describe('NewProjectDialog', () => {
       />
     );
 
-    const nameInput = screen.getByPlaceholderText('e.g. Metabolomics Study');
+    const nameInput = screen.getByPlaceholderText(
+      'e.g. Filtered dataset, XGBoost'
+    );
     await user.type(nameInput, 'Test Project');
 
     const submitButton = screen.getByRole('button', {
-      name: /create project/i,
+      name: /create task/i,
     });
     await user.click(submitButton);
 
@@ -155,16 +157,16 @@ describe('NewProjectDialog', () => {
       />
     );
 
-    const nameInput = screen.getByPlaceholderText('e.g. Metabolomics Study');
-    const descInput = screen.getByPlaceholderText(
-      'Brief description of the project goals'
+    const nameInput = screen.getByPlaceholderText(
+      'e.g. Filtered dataset, XGBoost'
     );
+    const descInput = screen.getByPlaceholderText('What this task is testing');
 
     await user.type(nameInput, 'Test Project');
     await user.type(descInput, 'Test description');
 
     const submitButton = screen.getByRole('button', {
-      name: /create project/i,
+      name: /create task/i,
     });
     await user.click(submitButton);
 
@@ -193,11 +195,13 @@ describe('NewProjectDialog', () => {
       />
     );
 
-    const nameInput = screen.getByPlaceholderText('e.g. Metabolomics Study');
+    const nameInput = screen.getByPlaceholderText(
+      'e.g. Filtered dataset, XGBoost'
+    );
     await user.type(nameInput, 'Test Project');
 
     const submitButton = screen.getByRole('button', {
-      name: /create project/i,
+      name: /create task/i,
     });
     await user.click(submitButton);
 
@@ -220,11 +224,13 @@ describe('NewProjectDialog', () => {
       />
     );
 
-    const nameInput = screen.getByPlaceholderText('e.g. Metabolomics Study');
+    const nameInput = screen.getByPlaceholderText(
+      'e.g. Filtered dataset, XGBoost'
+    );
     await user.type(nameInput, 'Test Project');
 
     const submitButton = screen.getByRole('button', {
-      name: /create project/i,
+      name: /create task/i,
     });
     await user.click(submitButton);
 
@@ -248,11 +254,13 @@ describe('NewProjectDialog', () => {
 
     render(<NewProjectDialog open={true} onClose={mockOnClose} />);
 
-    const nameInput = screen.getByPlaceholderText('e.g. Metabolomics Study');
+    const nameInput = screen.getByPlaceholderText(
+      'e.g. Filtered dataset, XGBoost'
+    );
     await user.type(nameInput, 'Test Project');
 
     const submitButton = screen.getByRole('button', {
-      name: /create project/i,
+      name: /create task/i,
     });
     await user.click(submitButton);
 

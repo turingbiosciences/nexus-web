@@ -1,4 +1,5 @@
 import { Project, DashboardStats } from '@/types/project';
+import { getRelativeTime } from '@/lib/utils/date-utils';
 
 // Helper function to create dates relative to now
 function daysAgo(days: number): Date {
@@ -303,6 +304,73 @@ export const mockProjects: Project[] = [
   },
 ];
 
+/**
+ * A longer made-up history, so lists show what a well-used account looks like:
+ * the same datasets repeated with different models. Nothing is filed under a
+ * project yet, except the last set.
+ */
+const HISTORY_SETS: { name: string; variants: string[]; parent?: string }[] = [
+  {
+    name: 'Coral Reef Survey North Bay',
+    variants: ['raw', 'filtered', 'normalized', 'log scaled'],
+  },
+  {
+    name: 'Seagrass Growth Panel',
+    variants: ['2023 plots', '2024 plots', 'combined'],
+  },
+  { name: 'Loggerhead Nest Temps', variants: ['hourly', 'daily', 'weekly'] },
+  { name: 'Mangrove Soil Chemistry', variants: ['shallow', 'deep'] },
+  { name: 'Tidepool Imaging', variants: ['batch 1', 'batch 2'] },
+  {
+    name: 'Plankton Count Baseline',
+    variants: ['spring', 'summer', 'autumn'],
+    parent: 'Plankton Count Baseline',
+  },
+];
+const HISTORY_MODELS = ['RF', 'XGBoost', 'CatBoost', 'LightGBM', 'LinearBoost'];
+const HISTORY_SINGLES = [
+  'Hawksbill Shell Scans',
+  'Water Clarity Pilot',
+  'Sponge Count Trial',
+  'Current Meter Check',
+  'Kelp Drift Notes',
+  'Salinity Sensor Demo',
+  'Conch Size Sample',
+  'Upload Smoke Test',
+  'Lagoon Acoustics',
+  'Sandbar Mapping',
+  'Pelican Sightings',
+  'Buoy Telemetry',
+  'Shoreline Photos',
+];
+
+export const mockTaskHistory: Project[] = [
+  ...HISTORY_SETS.flatMap(({ name, variants, parent }) =>
+    variants.flatMap((variant) =>
+      HISTORY_MODELS.map((model) => ({
+        name: `${name} - ${variant} ${model}`,
+        parent,
+      }))
+    )
+  ),
+  ...HISTORY_SINGLES.map((name) => ({ name, parent: undefined })),
+].map(({ name, parent }, i) => {
+  // Spread across the past months, with neighbours a few hours apart.
+  const at = hoursAgo(20 + i * 31);
+  return {
+    id: `history-${i + 1}`,
+    name,
+    description: 'Made-up sample task.',
+    createdAt: at,
+    updatedAt: at,
+    lastActivityAt: at,
+    lastActivity: getRelativeTime(at),
+    datasetCount: 1,
+    datasets: [],
+    metadata: parent ? { parent_project: parent } : {},
+  };
+});
+
 export const mockDashboardStats: DashboardStats = {
   total_projects: 3,
   total_ml_runs: 5,
@@ -352,5 +420,5 @@ export const mockDashboardStats: DashboardStats = {
 };
 
 export function getProjectById(id: string): Project | undefined {
-  return mockProjects.find((p) => p.id === id);
+  return [...mockProjects, ...mockTaskHistory].find((p) => p.id === id);
 }

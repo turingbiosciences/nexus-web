@@ -3,6 +3,7 @@
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { DebugPanel } from '@/components/debug/debug-panel';
+import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useAuthState } from '@/components/providers/auth-state-provider';
 import { LoadingCard } from '@/components/ui/loading-card';
@@ -24,6 +25,17 @@ import { useDashboardStats } from '@/lib/queries/dashboard-stats';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatDateTime } from '@/lib/utils/format-date';
 import { DashboardRun } from '@/types/project';
+import { ProjectNode, buildProjectTree } from '@/lib/project-tree';
+import { getRelativeTime } from '@/lib/utils/date-utils';
+
+const RECENT_PROJECTS = 10;
+
+/** A project with several tasks opens the list; a lone task opens itself. */
+function getNodeHref(node: ProjectNode): string {
+  return node.tasks.length > 1
+    ? `/projects?project=${encodeURIComponent(node.name)}`
+    : `/projects/${node.tasks[0].id}`;
+}
 
 function getRunEndTime(run: DashboardRun): string {
   if (run.ended_at) return formatDateTime(new Date(run.ended_at));
@@ -85,13 +97,8 @@ export function HomePageClient() {
     error: projectsError,
   } = useProjects();
 
-  // Sort projects by most recently updated first
   // Memoized to prevent re-sorting on every render (e.g. when dialog opens/closes)
-  const sortedProjects = useMemo(() => {
-    return [...projects].sort(
-      (a, b) => b.updatedAt.getTime() - a.updatedAt.getTime()
-    );
-  }, [projects]);
+  const projectTree = useMemo(() => buildProjectTree(projects), [projects]);
 
   const {
     data: stats,
@@ -213,11 +220,13 @@ export function HomePageClient() {
                 <StatBlock
                   title="Total Projects"
                   value={
-                    statsLoading ? (
-                      <Skeleton className="h-8 w-16" />
-                    ) : (
-                      (stats?.total_projects ?? projects.length)
-                    )
+                    <>
+                      {projectTree.filter((node) => node.isParent).length}
+                      <span className="ml-2 text-sm font-normal text-gray-600">
+                        {projects.length} task
+                        {projects.length !== 1 ? 's' : ''}
+                      </span>
+                    </>
                   }
                   icon={FolderOpen}
                 />
@@ -283,7 +292,7 @@ export function HomePageClient() {
                         Recent ML Runs
                       </h2>
                       <p className="text-sm text-gray-600">
-                        All training runs across projects
+                        The latest training runs across projects
                       </p>
                     </div>
                     {/* Warning if stats exist but runs are missing */}
@@ -324,7 +333,7 @@ export function HomePageClient() {
                           <thead className="bg-gray-50 sticky top-0">
                             <tr>
                               <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                Project
+                                Task
                               </th>
                               <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                                 Status
@@ -411,8 +420,9 @@ export function HomePageClient() {
                         </Button>
                       </div>
                       <p className="text-sm text-gray-600">
-                        {projects.length} project
-                        {projects.length !== 1 ? 's' : ''}
+                        {projectTree.length > RECENT_PROJECTS
+                          ? `${RECENT_PROJECTS} most recent`
+                          : 'Most recent first'}
                       </p>
                     </div>
                     <div className="flex-1 overflow-auto p-2">
@@ -426,33 +436,40 @@ export function HomePageClient() {
                         </div>
                       ) : (
                         <ul className="space-y-2">
-                          {sortedProjects.map((project) => (
-                            <li key={project.id}>
-                              <a
-                                href={`/projects/${project.id}`}
+                          {projectTree.slice(0, RECENT_PROJECTS).map((node) => (
+                            <li key={node.key}>
+                              <Link
+                                href={getNodeHref(node)}
                                 className="block p-3 rounded-lg hover:bg-gray-50 border border-gray-100 transition-colors"
                               >
                                 <div className="font-medium text-gray-900 text-sm truncate">
-                                  {project.name}
+                                  {node.name}
                                 </div>
                                 <div className="text-xs text-gray-500 mt-1 flex items-center gap-2">
                                   <span>
-                                    {project.datasetCount || 0} dataset
-                                    {project.datasetCount !== 1 ? 's' : ''}
+                                    {node.isParent
+                                      ? `${node.tasks.length} task${node.tasks.length !== 1 ? 's' : ''}`
+                                      : `${node.datasetCount} dataset${node.datasetCount !== 1 ? 's' : ''}`}
                                   </span>
-                                  {project.lastActivity && (
-                                    <>
-                                      <span>•</span>
-                                      <span>{project.lastActivity}</span>
-                                    </>
-                                  )}
+                                  <span>•</span>
+                                  <span>
+                                    {getRelativeTime(node.lastActiveAt)}
+                                  </span>
                                 </div>
-                              </a>
+                              </Link>
                             </li>
                           ))}
                         </ul>
                       )}
                     </div>
+                    {projects.length > 0 && (
+                      <Link
+                        href="/projects"
+                        className="block border-t border-gray-200 p-3 text-center text-sm font-medium text-brand-600 hover:bg-gray-50"
+                      >
+                        View and manage all projects
+                      </Link>
+                    )}
                   </div>
                 </div>
               </div>

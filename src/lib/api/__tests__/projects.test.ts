@@ -1,5 +1,9 @@
 import { fetchProjects, createProject, getDashboardStats } from '../projects';
-import { mockProjects, mockDashboardStats } from '@/lib/mock-data';
+import {
+  mockProjects,
+  mockTaskHistory,
+  mockDashboardStats,
+} from '@/lib/mock-data';
 
 describe('projects API', () => {
   const ORIGINAL_ENV = process.env;
@@ -21,7 +25,7 @@ describe('projects API', () => {
 
       const result = await fetchProjects();
 
-      expect(result).toEqual(mockProjects);
+      expect(result).toEqual([...mockProjects, ...mockTaskHistory]);
       expect(global.fetch).not.toHaveBeenCalled();
     });
 
