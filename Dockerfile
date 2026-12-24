@@ -21,7 +21,7 @@
 #     --secret id=sentry_auth_token,src=./sentry.token .
 
 # ---------- deps ----------
-FROM node:22-alpine AS deps
+FROM node:24-alpine AS deps
 # libc6-compat: sharp / Next's native bits expect glibc symbols on musl.
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
@@ -34,7 +34,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts
 
 # ---------- builder ----------
-FROM node:22-alpine AS builder
+FROM node:24-alpine AS builder
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
@@ -66,7 +66,7 @@ RUN --mount=type=secret,id=sentry_auth_token \
     npm run build
 
 # ---------- runtime ----------
-FROM node:22-alpine AS runner
+FROM node:24-alpine AS runner
 RUN apk add --no-cache libc6-compat \
     && addgroup -g 1001 nodejs \
     && adduser -S -u 1001 -G nodejs nextjs
