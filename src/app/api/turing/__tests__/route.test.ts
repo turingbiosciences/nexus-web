@@ -36,7 +36,12 @@ jest.mock('@/lib/auth', () => ({
 }));
 
 jest.mock('@/lib/logger', () => ({
-  logger: { error: jest.fn(), info: jest.fn(), debug: jest.fn() },
+  logger: {
+    error: jest.fn(),
+    warn: jest.fn(),
+    info: jest.fn(),
+    debug: jest.fn(),
+  },
 }));
 
 const mockGetM2MToken = jest.fn();
@@ -53,7 +58,10 @@ describe('API proxy', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     process.env.TURING_API_INTERNAL_URL = 'http://api:8080';
-    mockGetLogtoContext.mockResolvedValue({ isAuthenticated: true });
+    mockGetLogtoContext.mockResolvedValue({
+      isAuthenticated: true,
+      claims: { sub: 'user-1' },
+    });
     mockGetM2MToken.mockResolvedValue('server-side-token');
     global.fetch = jest.fn().mockResolvedValue(
       new Response('{"ok":true}', {
@@ -82,8 +90,8 @@ describe('API proxy', () => {
   });
 
   it('checks the session without calling Logto over the network', async () => {
-    // The whole point: this route needs one fact, "is there a valid session",
-    // which comes from decrypting the cookie. Left at their defaults these
+    // The whole point: this route needs to know whether there is a valid session
+    // and whose it is, which comes from decrypting the cookie. Left at their defaults these
     // flags make getLogtoContext fetch userInfo and organization tokens from
     // Logto on EVERY proxied request -- and when one of those calls did not
     // complete it returned a bare {isAuthenticated: false}, rejecting a caller
@@ -116,6 +124,32 @@ describe('API proxy', () => {
 
     expect(res.status).toBe(401);
     expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  it('rejects a session with no user ID without calling upstream', async () => {
+    mockGetLogtoContext.mockResolvedValue({ isAuthenticated: true });
+
+    const res = await GET(
+      new NextRequest('http://localhost/api/turing/projects'),
+      ctx(['projects'])
+    );
+
+    expect(res.status).toBe(401);
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  it('names the signed-in user, whatever the browser claims', async () => {
+    // The API trusts this header from the proxy, so a client-supplied value
+    // getting through would let one user open another's projects.
+    await GET(
+      new NextRequest('http://localhost/api/turing/projects', {
+        headers: { 'X-Nexus-User': 'someone-else' },
+      }),
+      ctx(['projects'])
+    );
+
+    const [, init] = (global.fetch as jest.Mock).mock.calls[0];
+    expect((init.headers as Headers).get('x-nexus-user')).toBe('user-1');
   });
 
   it('rejects when the authentication check itself throws', async () => {
