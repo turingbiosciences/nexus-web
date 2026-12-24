@@ -9,6 +9,10 @@
  * source of truth and documents each value; keep the two in step.
  */
 :root {
+  /* The app is light-only: components hardcode light surfaces (bg-white,
+     bg-gray-50), so text must not follow the OS dark-mode setting. */
+  color-scheme: light;
+
   /* Base colors */
   --background: #ffffff;
   --foreground: #171717;
@@ -67,6 +71,13 @@
   --color-secondary: #f3f4f6; /* gray-100 */
   --color-secondary-foreground: #111827; /* gray-900 */
 
+  /* Hover surface for ghost buttons */
+  --color-accent: #eff8fa; /* brand-50 */
+  --color-accent-foreground: #13303d; /* brand-900 */
+
+  /* Focus ring */
+  --color-ring: #2a91a2; /* brand-500 */
+
   /* Destructive color */
   --color-destructive: #ef4444; /* red-500 */
   --color-destructive-foreground: #ffffff;
@@ -82,13 +93,6 @@
   --bg-yellow-50: #fffbeb;
   --border-yellow-200: #fbbf24;
   --text-yellow-600: #f59e0b;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {

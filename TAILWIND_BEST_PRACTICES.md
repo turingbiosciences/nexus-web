@@ -34,7 +34,6 @@ All design tokens are centralized in CSS custom properties (variables) in `src/a
 - Single source of truth for design values
 - Easy theme updates (just change values in one place)
 - Consistent design across the application
-- Easy to implement dark mode
 
 ### 2. Component Utility Classes (`@layer components`)
 
@@ -188,19 +187,12 @@ Example - Changing primary color:
 }
 ```
 
-## Dark Mode Support
+## Dark Mode
 
-Dark mode is pre-configured. To add dark mode styles:
-
-```css
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-    /* Add more dark mode overrides */
-  }
-}
-```
+The app is light-only. Components hardcode light surfaces such as `bg-white`, so
+overriding `--foreground` for `prefers-color-scheme: dark` turns inherited text
+near-white on white. Adding dark mode means giving every surface a dark style
+first, not just changing the tokens.
 
 ## Resources
 
