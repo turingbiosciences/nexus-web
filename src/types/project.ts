@@ -7,6 +7,9 @@ export interface Project {
   completedAt?: Date;
   datasetCount?: number;
   lastActivity?: string;
+  lastActivityAt?: Date;
+  /** Free-form data stored with the project; see src/lib/project-tree.ts. */
+  metadata?: Record<string, unknown>;
   datasets?: ProjectDataset[]; // in-memory list of uploaded dataset files (placeholder until backend integration)
   activities?: ProjectActivity[]; // timeline of events (uploads, edits)
   results?: ProjectResult[]; // analysis results and outputs

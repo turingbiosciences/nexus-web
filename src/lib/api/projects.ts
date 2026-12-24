@@ -4,10 +4,16 @@
  */
 
 import { Project, DashboardStats } from '@/types/project';
-import { mockProjects, mockDashboardStats } from '@/lib/mock-data';
+import {
+  mockProjects,
+  mockTaskHistory,
+  mockDashboardStats,
+} from '@/lib/mock-data';
 import { logger } from '@/lib/logger';
 import { getRelativeTime } from '@/lib/utils/date-utils';
 import { getApiUrl } from '@/lib/api/utils';
+import { authFetch } from '@/lib/auth-fetch';
+import { PARENT_KEY, withParent } from '@/lib/project-tree';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type RawProject = any;
@@ -33,7 +39,7 @@ export async function fetchProjects(): Promise<Project[]> {
     logger.debug('Using mock data (NEXT_PUBLIC_DATA_MODE=mock)');
     // Simulate network delay
     await new Promise((resolve) => setTimeout(resolve, 300));
-    return mockProjects;
+    return [...mockProjects, ...mockTaskHistory];
   }
 
   const apiUrl = getApiUrl();
@@ -102,6 +108,8 @@ export async function fetchProjects(): Promise<Project[]> {
       completedAt: undefined, // API doesn't provide this yet
       datasetCount: project.file_count ?? 0,
       lastActivity,
+      lastActivityAt: lastActivityDate,
+      metadata: project.project_metadata ?? {},
       datasets: [], // Datasets are fetched separately per project
     };
   });
@@ -159,7 +167,11 @@ export async function deleteProject(projectId: string): Promise<void> {
 export async function createProject(data: {
   name: string;
   description: string;
+  parent?: string;
 }): Promise<Project> {
+  const { parent, ...fields } = data;
+  const metadata = parent ? { [PARENT_KEY]: parent } : {};
+
   // Check if mock mode is enabled
   const dataMode = process.env.NEXT_PUBLIC_DATA_MODE;
 
@@ -180,6 +192,7 @@ export async function createProject(data: {
       datasets: [],
       datasetCount: 0,
       lastActivity: 'just now',
+      metadata,
     };
     return newProject;
   }
@@ -197,7 +210,9 @@ export async function createProject(data: {
     headers: {
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify(data),
+    body: JSON.stringify(
+      parent ? { ...fields, project_metadata: metadata } : fields
+    ),
   });
 
   if (!response.ok) {
@@ -230,8 +245,39 @@ export async function createProject(data: {
     completedAt: undefined,
     datasetCount: project.file_count ?? 0,
     lastActivity,
+    lastActivityAt: lastActivityDate,
+    metadata: project.project_metadata ?? {},
     datasets: [],
   };
+}
+
+/**
+ * File a task under a parent project, or take it out when `parent` is null.
+ * @returns The task's new metadata
+ */
+export async function setTaskParent(
+  task: Project,
+  parent: string | null
+): Promise<Record<string, unknown>> {
+  const metadata = withParent(task, parent);
+
+  if (process.env.NEXT_PUBLIC_DATA_MODE === 'mock') return metadata;
+
+  // Send only the metadata. The API reads that as filing, not as work on the
+  // task, and leaves its last-updated time alone. It also replaces the whole
+  // object, which is why the task's other keys go back with it.
+  const response = await authFetch(`${getApiUrl()}/projects/${task.id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ project_metadata: metadata }),
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `Failed to move task: ${response.status} ${response.statusText}`
+    );
+  }
+  return metadata;
 }
 
 /**

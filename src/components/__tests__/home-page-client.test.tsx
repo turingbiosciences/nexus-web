@@ -298,4 +298,39 @@ describe('HomePageClient', () => {
       'Old Project',
     ]);
   });
+
+  it('lists only the 10 most recent projects and links to the rest', () => {
+    mockedUseAuthState.mockReturnValue({
+      isAuthenticated: true,
+      authLoading: false,
+    });
+    const filed = [1, 2].map((n) => ({
+      id: `filed-${n}`,
+      name: `Reef run ${n}`,
+      updatedAt: new Date('2025-12-31'),
+      metadata: { parent_project: 'Reef' },
+    }));
+    const lone = Array.from({ length: 12 }, (_, i) => ({
+      id: `lone-${i}`,
+      name: `Lone ${i}`,
+      updatedAt: new Date(2025, 0, i + 1),
+    }));
+    mockedUseProjects.mockReturnValue({
+      projects: [...lone, ...filed],
+      loading: false,
+      error: null,
+    });
+
+    render(<HomePageClient />);
+
+    expect(screen.getByText('10 most recent')).toBeInTheDocument();
+    expect(screen.getByText('Reef').closest('a')).toHaveAttribute(
+      'href',
+      '/projects?project=Reef'
+    );
+    expect(screen.getAllByText(/^Lone/)).toHaveLength(9);
+    expect(
+      screen.getByText('View and manage all projects').closest('a')
+    ).toHaveAttribute('href', '/projects');
+  });
 });

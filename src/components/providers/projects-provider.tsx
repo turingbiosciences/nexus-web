@@ -15,7 +15,9 @@ import {
   fetchProjects,
   createProject as createProjectAPI,
   deleteProject as deleteProjectAPI,
+  setTaskParent,
 } from '@/lib/api/projects';
+import { matchParentName } from '@/lib/project-tree';
 import { getTokenErrorMessage } from '@/lib/api/utils';
 import { useAuthState } from './auth-state-provider';
 
@@ -26,7 +28,14 @@ interface ProjectsContextValue {
   createProject: (data: {
     name: string;
     description: string;
+    /** Name of the parent project to file it under. */
+    parent?: string;
   }) => Promise<Project>;
+  /** Files tasks under a parent project, or takes them out when it is null. */
+  moveTasks: (
+    ids: string[],
+    parent: string | null
+  ) => Promise<{ moved: number; failed: number }>;
   updateProject: (id: string, updates: Partial<Project>) => void;
   deleteProject: (id: string) => Promise<void>;
   getProjectById: (id: string) => Project | undefined;
@@ -132,7 +141,7 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
   }, [isAuthenticated, authLoading, hasFetched]);
 
   const createProject = useCallback(
-    async (data: { name: string; description: string }) => {
+    async (data: { name: string; description: string; parent?: string }) => {
       logger.debug(
         { isAuthenticated, authLoading },
         'ProjectsProvider createProject called'
@@ -162,6 +171,38 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
       }
     },
     [isAuthenticated, authLoading]
+  );
+
+  const moveTasks = useCallback(
+    async (ids: string[], parent: string | null) => {
+      const target = parent ? matchParentName(projects, parent) : null;
+      const wanted = new Set(ids);
+      const queue = projects.filter((task) => wanted.has(task.id));
+      let moved = 0;
+      let failed = 0;
+
+      // The API moves one task per request. A few at a time keeps a large
+      // batch quick without flooding it, and one failure does not stop the rest.
+      const worker = async () => {
+        for (let task = queue.shift(); task; task = queue.shift()) {
+          const { id } = task;
+          try {
+            const metadata = await setTaskParent(task, target);
+            // Not updateProject: that would mark the task as just updated.
+            setProjects((prev) =>
+              prev.map((p) => (p.id === id ? { ...p, metadata } : p))
+            );
+            moved += 1;
+          } catch (err) {
+            logger.error({ error: err, projectId: id }, 'Failed to move task');
+            failed += 1;
+          }
+        }
+      };
+      await Promise.all([worker(), worker(), worker(), worker()]);
+      return { moved, failed };
+    },
+    [projects]
   );
 
   const updateProject = useCallback((id: string, updates: Partial<Project>) => {
@@ -238,6 +279,7 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
       loading,
       error,
       createProject,
+      moveTasks,
       updateProject,
       deleteProject,
       getProjectById,
@@ -248,6 +290,7 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
       loading,
       error,
       createProject,
+      moveTasks,
       updateProject,
       deleteProject,
       getProjectById,

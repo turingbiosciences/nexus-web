@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import {
   ProjectsProvider,
   useProjects,
@@ -18,6 +18,7 @@ jest.mock('../auth-state-provider', () => ({
 
 // Mock API
 jest.mock('@/lib/api/projects', () => ({
+  setTaskParent: jest.fn(),
   fetchProjects: jest.fn().mockResolvedValue([
     {
       id: 'p1',
@@ -226,5 +227,57 @@ describe('ProjectsProvider', () => {
         screen.queryByTestId('project-user-a-project')
       ).not.toBeInTheDocument();
     });
+  });
+});
+
+describe('moveTasks', () => {
+  it('files tasks without touching their updated time, and counts failures', async () => {
+    const api = jest.requireMock('@/lib/api/projects');
+    const updatedAt = new Date('2024-01-02');
+    const task = (id: string, metadata = {}) => ({
+      id,
+      name: id,
+      updatedAt,
+      metadata,
+    });
+    api.fetchProjects.mockResolvedValue([
+      task('a'),
+      task('b'),
+      task('c', { parent_project: 'Reef' }),
+    ]);
+    api.setTaskParent.mockImplementation(
+      async (t: { id: string }, parent: string) => {
+        if (t.id === 'b') throw new Error('refused');
+        return { parent_project: parent };
+      }
+    );
+    mockUseAuthState.mockReturnValue({
+      isAuthenticated: true,
+      authLoading: false,
+    });
+    let context!: ReturnType<typeof useProjects>;
+    const Capture = () => {
+      context = useProjects();
+      return <span>{context.projects.length} loaded</span>;
+    };
+    render(
+      <ProjectsProvider>
+        <Capture />
+      </ProjectsProvider>
+    );
+    await screen.findByText('3 loaded');
+
+    let result;
+    await act(async () => {
+      result = await context.moveTasks(['a', 'b'], 'reef');
+    });
+
+    expect(result).toEqual({ moved: 1, failed: 1 });
+    // Uses the existing project's spelling.
+    expect(context.projects[0]).toMatchObject({
+      updatedAt,
+      metadata: { parent_project: 'Reef' },
+    });
+    expect(context.projects[1].metadata).toEqual({});
   });
 });
