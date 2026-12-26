@@ -20,6 +20,7 @@ import {
 import { ConfusionMatrixSection } from './confusion-matrix-section';
 import { ShapImportanceSection } from './shap-importance-section';
 import { ParsimoniousResultsSection } from './parsimonious-results-section';
+import { FailedModelsNotice } from './failed-models-notice';
 import {
   ConvergenceTableSection,
   ConvergenceTableData,
@@ -49,6 +50,7 @@ interface AnalysisResult {
     converging_features?: string[] | null;
     parsimonious_model_configs?: Record<string, ModelConfig> | null;
     convergence_table?: ConvergenceTableData | null;
+    failed_models?: Record<string, string> | null;
   };
 }
 
@@ -283,6 +285,8 @@ export function ResultsSection({ projectId }: ResultsSectionProps) {
                 const parsimoniousModelConfigs =
                   resultData?.parsimonious_model_configs;
                 const convergenceTableData = resultData?.convergence_table;
+                const failedModels = resultData?.failed_models;
+                const failedCount = Object.keys(failedModels ?? {}).length;
 
                 return (
                   <li
@@ -310,6 +314,13 @@ export function ResultsSection({ projectId }: ResultsSectionProps) {
                           {index === 0 && (
                             <span className="text-xs bg-brand-100 text-brand-800 px-2 py-0.5 rounded">
                               Latest
+                            </span>
+                          )}
+                          {failedCount > 0 && (
+                            <span className="text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded">
+                              {failedCount === 1
+                                ? '1 model failed'
+                                : `${failedCount} models failed`}
                             </span>
                           )}
                         </div>
@@ -371,6 +382,7 @@ export function ResultsSection({ projectId }: ResultsSectionProps) {
                     {/* Expanded Content */}
                     {isExpanded && (
                       <div className="border-t p-4 bg-gray-50 space-y-6">
+                        <FailedModelsNotice failedModels={failedModels} />
                         {modelConfigs &&
                         Object.keys(modelConfigs).length > 0 ? (
                           <>
