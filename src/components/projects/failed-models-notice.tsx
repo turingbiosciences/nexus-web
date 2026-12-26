@@ -8,10 +8,12 @@
  */
 export function FailedModelsNotice({
   failedModels,
-}: {
+}: Readonly<{
   failedModels?: Record<string, string> | null;
-}) {
-  const names = Object.keys(failedModels ?? {}).sort();
+}>) {
+  const names = Object.keys(failedModels ?? {}).sort((a, b) =>
+    a.localeCompare(b)
+  );
   if (names.length === 0) return null;
 
   return (
